@@ -1079,7 +1079,8 @@ document.getElementById("go").onclick=()=>{
     if(st.job) document.getElementById("job").value = st.job;
     sync();
     const go = document.getElementById("go");
-    if(!go.disabled) go.click();
+    // 復元は診断のやり直しではない。完了を数えない(2026-11-30: 読み直し・共有リンクで開くたびに完了だけが送られ、開始4件<完了5件になっていた)
+    if(!go.disabled){ lastSig = [st.age,st.income,st.job,st.dir].join("|"); go.click(); track("result_restored"); }
   }catch(e){}
 })();
 
