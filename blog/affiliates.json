@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T12:35:04",
+  "generated_at": "2026-12-01T12:35:01",
   "note": "自動生成。編集しても a8_link_sync 翌日の再生成で上書きされます。",
   "jobs": {
     "it": [
@@ -21,8 +21,8 @@
         "key": "sap",
         "effective_epc": 14.5,
         "measured_imp": 0,
-        "measured_click": 1,
-        "yen_per_1000imp": 725.0,
+        "measured_click": 0,
+        "yen_per_1000imp": 362.5,
         "dead": false
       },
       {
@@ -31,9 +31,9 @@
         "desc": "ITエンジニアのハイクラス転職",
         "key": "technogo",
         "effective_epc": 11.3,
-        "measured_imp": 66,
-        "measured_click": 1,
-        "yen_per_1000imp": 213.2,
+        "measured_imp": 0,
+        "measured_click": 0,
+        "yen_per_1000imp": 282.5,
         "dead": false
       }
     ],
@@ -44,9 +44,9 @@
         "desc": "建設業界特化のキャリア面談",
         "key": "buildjob",
         "effective_epc": 129.9,
-        "measured_imp": 66,
-        "measured_click": 1,
-        "yen_per_1000imp": 2450.9,
+        "measured_imp": 0,
+        "measured_click": 0,
+        "yen_per_1000imp": 3247.5,
         "dead": false
       },
       {
@@ -56,8 +56,8 @@
         "key": "rsg",
         "effective_epc": 11.6,
         "measured_imp": 0,
-        "measured_click": 1,
-        "yen_per_1000imp": 580.0,
+        "measured_click": 0,
+        "yen_per_1000imp": 290.0,
         "dead": false
       }
     ],
