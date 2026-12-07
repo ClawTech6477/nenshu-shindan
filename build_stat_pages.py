@@ -83,7 +83,8 @@ JOB_KEYWORDS = [
     ("childcare", ["保育士"]),
     ("it", ["ソフトウェア", "システムコンサルタント", "情報処理", "通信ネットワーク", "プログラマ"]),
     ("constr", ["建築技術者", "土木技術者", "測量技術者", "建設", "大工", "電気工事", "配管", "とび", "左官", "建築"]),
-    ("acct", ["経理", "会計", "総務", "人事", "一般事務", "事務従事者", "営業事務", "財務", "法務"]),
+    ("acct", ["経理", "会計", "総務", "人事", "一般事務", "事務従事者", "営業事務", "財務", "法務",
+              "総合事務員", "企画事務員"]),  # 2026-12-08 総合事務員(福岡で読まれている)が対応表から漏れていた
 ]
 
 # ---------------------------------------------------------------- 取得
@@ -301,12 +302,28 @@ def age_label(lab):
     return lab
 
 
+def approved_urls():
+    """診断ページ(index.html)の AFFILIATE_URLS が承認状態の正(a8_link_sync が書く)。
+    値が '#' で始まる物は未承認・否認。承認済みの A8 リンク(px.a8.net)だけを返す。"""
+    try:
+        src = (REPO / "index.html").read_text(encoding="utf-8")
+        blk = re.search(r"const AFFILIATE_URLS = \{(.*?)\n\};", src, re.S).group(1)
+    except Exception:
+        return None
+    return {k: u for k, u in re.findall(r'^\s*(\w+):\s*"([^"]*)"', blk, re.M) if u.startswith("https://px.a8.net/")}
+
+
 def load_affiliates():
+    """blog/affiliates.json の職種別リスト。診断ページ側で承認済みと確かめられた物だけ残す。"""
     p = REPO / "blog" / "affiliates.json"
     try:
-        return json.loads(p.read_text(encoding="utf-8")).get("jobs", {})
+        jobs = json.loads(p.read_text(encoding="utf-8")).get("jobs", {})
     except Exception:
         return {}
+    ok = approved_urls()
+    if ok is None:  # 承認の正が読めない時は出さない(未承認を出すより安全)
+        return {}
+    return {k: [s for s in v if ok.get(s.get("key")) == s.get("url")] for k, v in jobs.items()}
 
 
 def pick_affiliates(name, jobs):
@@ -331,21 +348,35 @@ def top_affiliates(jobs, n=2):
     return flat[:n]
 
 
-def aff_html(page_id, items, matched):
+def aff_html(page_id, items, matched, placement="stat_page"):
     if not items:
         return ""
     out = []
     head = "この職種の転職を考えるなら" if matched else "職種特化の転職相談先の例"
     for i, s in enumerate(items):
         out.append(
-            '<aside class="ct-panel ct-panel--raised ct-cta-card" aria-label="転職サービス">'
+            '<aside class="ct-panel ct-panel--raised ct-cta-card" aria-label="転職サービス(広告)">'
             '<span class="ct-pr">PR</span><h2 class="ct-h3">%s: %s</h2><p>%s</p>'
             '<a class="ct-btn ct-btn--primary" href="%s" rel="nofollow sponsored noopener" target="_blank" '
-            "onclick=\"if(window.gtag)gtag('event','site_click',{site_name:'%s',rank:%d,placement:'stat_page',page:'%s'})\">"
+            "onclick=\"if(window.gtag)gtag('event','site_click',{program:'%s',site_name:'%s',rank:%d,placement:'%s',page:'%s',transport_type:'beacon'})\">"
             '公式サイトで詳しく見る</a></aside>'
             % (esc(head), esc(s["name"]), esc(s.get("desc", "")), esc(s["url"]),
-               esc(s["name"]).replace("'", ""), i + 1, esc(page_id)))
+               re.sub(r"\W", "", s.get("key", "")), esc(s["name"]).replace("'", ""), i + 1, placement, esc(page_id)))
     return "\n".join(out)
+
+
+def early_html(page_id, aff, occ_name):
+    """本文の最初の表のすぐ後に置く導線(2026-12-08)。読まれている職種×都道府県ページは下まで読まれず、
+    最下部の広告が一度も見えていなかった。承認済みの提携先がある職種はその1件、無い職種は診断へ。"""
+    if aff:
+        return aff_html(page_id, aff[:1], True, "stat_early")
+    return ('<aside class="ct-panel ct-cta-card" aria-label="診断">'
+            '<p class="ct-eyebrow">4つの質問・30秒・登録不要</p>'
+            '<h2 class="ct-h3">%sの平均と比べて、あなたの適正年収は?</h2>'
+            '<p>統計の平均は全体の目安です。業種・年代・今後の志向を選ぶと、あなたの適正年収と上げられる金額の目安がわかります。</p>'
+            '<a class="ct-btn ct-btn--primary" href="/" onclick="if(window.gtag)gtag(\'event\',\'internal_click\','
+            "{src:'%s',to:'diagnosis',placement:'stat_early'})\">無料で診断する</a></aside>"
+            % (esc(occ_name), esc(page_id)))
 
 
 def table(headers, rows, num_cols=(), first_wrap=False):
@@ -365,8 +396,31 @@ def table(headers, rows, num_cols=(), first_wrap=False):
             % (h, "".join(body)))
 
 
+CLARITY_TAG = ('<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;'
+               't.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zff229ufhs");</script>')
+TITLE_TRIALS = Path.home() / ".openclaw" / "data" / "seo" / "title_trials.json"
+
+
+def _title_overrides():
+    """seo_keyword_inject のタイトル試験(試験中・採用)を作り直しでも保つ(2026-12-08 作り直しで消えていた)。"""
+    try:
+        rows = json.loads(TITLE_TRIALS.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    return {r["url"]: r["new_title"] for r in rows
+            if r.get("kind") == "title" and r.get("status") in ("testing", "kept", "kept_no_data")
+            and str(r.get("url", "")).startswith(BASE + "/nenshu/") and r.get("new_title")}
+
+
+_TITLE_OV = None
+
+
 def page_shell(path, title, desc, crumbs, body_html, jobj_extra=None):
+    global _TITLE_OV
     url = BASE + path
+    if _TITLE_OV is None:
+        _TITLE_OV = _title_overrides()
+    title = _TITLE_OV.get(url, title)
     crumb_ld = {
         "@context": "https://schema.org", "@type": "BreadcrumbList",
         "itemListElement": [
@@ -398,6 +452,7 @@ def page_shell(path, title, desc, crumbs, body_html, jobj_extra=None):
 <style>.ct-table td.n{white-space:normal;min-width:11em}.ct-body{max-width:none}.ct-body p{max-width:46em}html,body{overflow-x:hidden}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=%(ga)s"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','%(ga)s');</script>
+%(clarity)s
 </head>
 <body>
 <header class="ct-header"><div class="ct-container ct-header__in"><a href="/" style="text-decoration:none;color:inherit;font-weight:700">年収UPシミュレーター</a></div></header>
@@ -405,8 +460,9 @@ def page_shell(path, title, desc, crumbs, body_html, jobj_extra=None):
 <main class="ct-container">
 %(body)s
 </main>
+<footer class="ct-container ct-note" style="border:0;padding:var(--ct-s-5) 0"><a href="/privacy.html">プライバシーポリシー</a> ・ <a href="/">年収UPシミュレーター</a></footer>
 </body></html>
-""" % dict(title=esc(title), desc=esc(desc), url=url, base=BASE, css=CSS_URL, ga=GA_ID,
+""" % dict(title=esc(title), desc=esc(desc), url=url, base=BASE, css=CSS_URL, ga=GA_ID, clarity=CLARITY_TAG,
            ld=json.dumps(crumb_ld, ensure_ascii=False), crumb=crumb_html, body=body_html,
            ld2=('\n<script type="application/ld+json">%s</script>' % json.dumps(jobj_extra, ensure_ascii=False)) if jobj_extra else "")
 
@@ -573,9 +629,9 @@ def build(argv):
                 '%s</section>'
                 % (esc(n), man(ann), YEAR, man1(cash), man(bonus),
                    "".join("<p>%s</p>" % esc(s) for s in sents),
-                   esc(n), t_main,
+                   esc(n), t_main + early_html(sid, aff, n),
                    ("<h2 class=\"ct-h2\">年齢階級別の年収</h2>" + t_age) if t_age else "",
-                   t_size, occ_pref_html(n), cta_diagnosis(sid), aff_html(sid, aff, matched),
+                   t_size, occ_pref_html(n), cta_diagnosis(sid), aff_html(sid, aff[1:], matched),
                    ('<p class="ct-note" style="border:0;padding:0">本ページは転職サービスのアフィリエイト広告(PR)を含みます。</p>' if aff else ""),
                    rel, source_note()))
         title = "%sの平均年収は約%s万円｜%d年版 男女別・年齢別・企業規模別" % (n, man(ann), YEAR)
@@ -742,9 +798,9 @@ def build(argv):
                 '%s</section>'
                 % (pf, esc(n), man(x["annual"]), YEAR,
                    esc(n), ("約%s万円%s" % ("{:,}".format(abs(dn)), "高い" if dn > 0 else "低い")) if abs(dn) >= 1 else "ほぼ同じ", len(rs), prk,
-                   "".join("<p>%s</p>" % esc(t) for t in sents), pf, esc(n), t_main, esc(n), t_near,
+                   "".join("<p>%s</p>" % esc(t) for t in sents), pf, esc(n), t_main + early_html(pid, aff, n), esc(n), t_near,
                    slug[n], esc(n), esc(q1), esc(a1), esc(q2), esc(a2),
-                   cta_diagnosis(pid), aff_html(pid, aff, matched),
+                   cta_diagnosis(pid), aff_html(pid, aff[1:], matched),
                    ('<p class="ct-note" style="border:0;padding:0">本ページは転職サービスのアフィリエイト広告(PR)を含みます。</p>' if aff else ""),
                    pf, o_rel, c, pf, source_note()))
         title = "%sの%sの平均年収は約%s万円｜%d年版 全国比較・順位" % (pf, n, man(x["annual"]), YEAR)
