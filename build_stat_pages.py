@@ -365,18 +365,37 @@ def aff_html(page_id, items, matched, placement="stat_page"):
     return "\n".join(out)
 
 
+EARLY_COPY = {   # 2026-12-08 午前: 文言は ~/openclaw/data/seo/nenshu_pref_occ.json の early.copy(A/B/off)。nenshu_pref_occ_loop.judge_early が14日ごとに押された率で替える
+    "A": ("4つの質問・30秒・登録不要", "%sの平均と比べて、あなたの適正年収は?",
+          "統計の平均は全体の目安です。業種・年代・今後の志向を選ぶと、あなたの適正年収と上げられる金額の目安がわかります。", "無料で診断する"),
+    "B": ("登録不要・30秒", "%sで、あなたの年収はあといくら上げられる?",
+          "平均との差だけでは分からない「上げられる金額」を、業種・年代・経験年数の4つの質問で出します。結果はその場で表示されます。", "上げられる金額を30秒で見る"),
+}
+
+
+def _early_copy():
+    try:
+        return (json.loads(PO_CONF.read_text()).get("early") or {}).get("copy", "A")
+    except Exception:
+        return "A"
+
+
 def early_html(page_id, aff, occ_name):
     """本文の最初の表のすぐ後に置く導線(2026-12-08)。読まれている職種×都道府県ページは下まで読まれず、
     最下部の広告が一度も見えていなかった。承認済みの提携先がある職種はその1件、無い職種は診断へ。"""
+    copy = _early_copy()
+    if copy == "off":
+        return ""
     if aff:
         return aff_html(page_id, aff[:1], True, "stat_early")
+    eb, h, p, btn = EARLY_COPY.get(copy, EARLY_COPY["A"])
     return ('<aside class="ct-panel ct-cta-card" aria-label="診断">'
-            '<p class="ct-eyebrow">4つの質問・30秒・登録不要</p>'
-            '<h2 class="ct-h3">%sの平均と比べて、あなたの適正年収は?</h2>'
-            '<p>統計の平均は全体の目安です。業種・年代・今後の志向を選ぶと、あなたの適正年収と上げられる金額の目安がわかります。</p>'
+            '<p class="ct-eyebrow">%s</p>'
+            '<h2 class="ct-h3">%s</h2>'
+            '<p>%s</p>'
             '<a class="ct-btn ct-btn--primary" href="/" onclick="if(window.gtag)gtag(\'event\',\'internal_click\','
-            "{src:'%s',to:'diagnosis',placement:'stat_early'})\">無料で診断する</a></aside>"
-            % (esc(occ_name), esc(page_id)))
+            "{src:'%s',to:'diagnosis',placement:'stat_early'})\">%s</a></aside>"
+            % (esc(eb), esc(h % occ_name), esc(p), esc(page_id), esc(btn)))
 
 
 def table(headers, rows, num_cols=(), first_wrap=False):
