@@ -165,3 +165,44 @@ tbody tr:last-child th,tbody tr:last-child td{border-bottom:none;}
   .hero-photo img{border-radius:10px;}
 }
 :not(.table-scroll)>table{display:block;overflow-x:auto;min-width:0;max-width:100%;}
+
+/* ---- 2026-12-08 競合の型に合わせた部品(nenshu_relayout.py が足す) ----
+   上位の競合は「最初の見出しの前に 要点→比較表→ボタン」「節ごとに 図・囲み・ボタン」で文字の壁を作らない */
+.rl-sum{background:var(--paper-2);border:1px solid var(--line);border-left:5px solid var(--shu);
+  border-radius:10px;padding:16px 18px;margin:22px 0 18px;}
+.rl-sum-h{font-weight:700;font-size:14px;color:var(--shu-deep);margin-bottom:6px;letter-spacing:.04em;}
+.rl-sum ul{padding-left:1.2em;margin:0;}
+.rl-sum li{margin:4px 0;font-size:15px;line-height:1.7;}
+.rl-compare{margin:18px 0;}
+.rl-compare h3{font-size:16px;margin:0 0 8px;}
+.rl-cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--paper-2);border-radius:10px;overflow:hidden;}
+.rl-cmp th,.rl-cmp td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:middle;}
+.rl-cmp th{background:var(--paper-deep);font-size:12.5px;color:var(--ink-soft);}
+.rl-cmp .rl-rank{font-family:var(--f-dot);color:var(--shu);font-size:15px;width:2.4em;text-align:center;}
+.rl-cmp .rl-name{font-weight:700;}
+.rl-cmp .rl-desc{font-size:13px;color:var(--ink-soft);line-height:1.6;}
+.rl-go{display:inline-block;background:var(--shu);color:#fff;font-weight:700;font-size:13px;border-radius:999px;
+  padding:8px 14px;text-decoration:none;white-space:nowrap;transition:transform .18s var(--ease-paper),background .18s;}
+.rl-go:hover{background:var(--shu-deep);transform:translateY(-1px);}
+.rl-ad{font-size:11.5px;color:var(--ink-soft);margin-top:6px;}
+.rl-cta{text-align:center;margin:18px 0 26px;}
+.rl-btn{display:inline-block;background:var(--shu);color:#fff;font-weight:700;border-radius:999px;padding:14px 24px;
+  text-decoration:none;box-shadow:0 6px 16px rgba(206,58,36,.22);transition:transform .18s var(--ease-paper),box-shadow .18s;}
+.rl-btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(206,58,36,.28);}
+.rl-chart{margin:20px 0;background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:14px 12px 10px;}
+.rl-chart svg{width:100%;height:auto;display:block;}
+.rl-chart figcaption{font-size:12.5px;color:var(--ink-soft);margin-top:6px;line-height:1.6;}
+.rl-c-l{font-size:13px;fill:var(--ink);} .rl-c-v{font-size:13px;fill:var(--ink-soft);font-weight:700;}
+.rl-c-b{fill:#D9CDB8;} .rl-c-top{fill:var(--shu);}
+.rl-pt{background:#FFF6EE;border:1px solid #F0D6C4;border-radius:10px;padding:12px 16px;margin:16px 0;}
+.rl-pt-h{font-weight:700;font-size:13px;color:var(--shu-deep);margin-bottom:2px;}
+.rl-pt p:last-child{font-size:15px;line-height:1.75;}
+.rl-mini{margin:22px 0;}
+.rl-mini a{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--paper-2);
+  border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink);
+  transition:border-color .18s,transform .18s var(--ease-paper);}
+.rl-mini a:hover{border-color:var(--shu);transform:translateY(-1px);}
+.rl-mini b{display:block;font-size:15px;} .rl-mini span{font-size:13px;color:var(--ink-soft);}
+.rl-mini em{font-style:normal;color:var(--shu-deep);font-weight:700;white-space:nowrap;}
+@media (max-width:560px){ .rl-cmp .rl-desc{display:none;} .rl-btn{width:100%;} }
+@media (prefers-reduced-motion:reduce){ .rl-go,.rl-btn,.rl-mini a{transition:none;} }

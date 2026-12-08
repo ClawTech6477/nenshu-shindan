@@ -114,3 +114,38 @@ function renderInline(data) {
     })
     .catch(function () { /* 取得失敗時は何も出さない */ });
 })();
+
+/* 2026-12-08 競合の型(冒頭の比較表・節ごとの案内)。nenshu_relayout.py が置いた .rl-compare / .rl-mini を描く。
+ * 承認済みの案件が無い職種は、比較表の代わりに診断の案内を出す(空枠を出さない・広告表記は案件を出した時だけ) */
+(function () {
+  var cmp = document.querySelectorAll(".rl-compare"), mini = document.querySelectorAll(".rl-mini");
+  if (!cmp.length && !mini.length) return;
+  function track(name, rank, job, place) {
+    if (typeof gtag === "function") gtag("event", "article_affiliate_click", {site_name: name, rank: rank, job: job, placement: place, article: location.pathname});
+  }
+  function esc(s) { return String(s || "").replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+  function draw(data) {
+    cmp.forEach(function (el) {
+      var job = el.getAttribute("data-job"), list = ((data && data.jobs && data.jobs[job]) || []).filter(function (s) { return !s.dead; }).slice(0, 4);
+      if (!list.length) { el.style.display = "none"; return; }
+      var h = '<h3>この職種で使える転職サービスの比較</h3><table class="rl-cmp"><tr><th></th><th>サービス</th><th class="rl-desc">特徴</th><th></th></tr>';
+      list.forEach(function (s, i) {
+        h += '<tr><td class="rl-rank">' + (i + 1) + '</td><td class="rl-name">' + esc(s.name) + '</td><td class="rl-desc">' + esc(s.desc) + '</td>'
+          + '<td><a class="rl-go" href="' + esc(s.url) + '" target="_blank" rel="nofollow sponsored noopener" data-i="' + i + '">公式を見る</a></td></tr>';
+      });
+      el.innerHTML = h + '</table><p class="rl-ad">この表は広告(アフィリエイト)を含みます。どれも求職者側は無料です。</p>';
+      el.querySelectorAll("a.rl-go").forEach(function (a) { a.addEventListener("click", function () { var s = list[+a.getAttribute("data-i")]; track(s.name, +a.getAttribute("data-i") + 1, job, "rl_compare"); }); });
+    });
+    mini.forEach(function (el, k) {
+      var job = el.getAttribute("data-job"), list = ((data && data.jobs && data.jobs[job]) || []).filter(function (s) { return !s.dead; });
+      var s = list.length ? list[k % list.length] : null;
+      if (s) {
+        el.innerHTML = '<a href="' + esc(s.url) + '" target="_blank" rel="nofollow sponsored noopener"><span><b>' + esc(s.name) + '</b><span>' + esc(s.desc) + '</span></span><em>無料で相談 →</em></a><p class="rl-ad">広告</p>';
+        el.querySelector("a").addEventListener("click", function () { track(s.name, 0, job, "rl_mini"); });
+      } else {
+        el.innerHTML = '<a href="../"><span><b>自分の年収は、相場より高い? 低い?</b><span>職種・年齢・地域から30秒で適正年収を出します(無料・登録なし)</span></span><em>診断する →</em></a>';
+      }
+    });
+  }
+  fetch("affiliates.json", {cache: "no-cache"}).then(function (r) { return r.ok ? r.json() : null; }).then(draw).catch(function () { draw(null); });
+})();
