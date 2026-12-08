@@ -722,9 +722,10 @@ def build(jobs):
         emit("nenrei", hub, "年齢別の平均年収|%d年分 国税庁(男女別・5歳ごと)" % YEAR_W, desc, crumbs0, body,
              ld(hub, "年齢階層別の平均給与(令和7年分)", desc, faqs), "0.7")
 
-    # 段階を下げた型のページはゴミ箱へ(rollout を縮めた時と同じ扱い)
+    # 段階を下げた型のページは自動では消さない(公開ページの削除は UU の判断・2026-12-08 Claude)。
+    # 消す候補を台帳に書くだけにし、ページは残す(サイトマップと内部リンクからは made に無いので外れる)
     keep = {p.strip("/") for t in TYPES for p in made[t]}
-    trash = Path.home() / ".Trash" / ("nenshu_nta_" + B.TODAY)
+    drop = []
     for t in TYPES:
         root = B.REPO / "nenshu" / t
         if not root.exists():
@@ -732,9 +733,12 @@ def build(jobs):
         for f in sorted(root.rglob("index.html"), key=lambda p: -len(p.parts)):
             rel = str(f.parent.relative_to(B.REPO))
             if rel not in keep:
-                dst = trash / rel.replace("/", "_")
-                dst.mkdir(parents=True, exist_ok=True)
-                os.rename(f, dst / "index.html")
+                drop.append(rel)
+    DROP = BUILT.parent / "nta_drop_candidates.json"
+    DROP.parent.mkdir(parents=True, exist_ok=True)
+    DROP.write_text(json.dumps({"at": B.TODAY, "paths": drop,
+                                "note": "段階を下げた型のページ。消すかは UU が決める(自動では消さない)"},
+                               ensure_ascii=False, indent=1), encoding="utf-8")
     BUILT.parent.mkdir(parents=True, exist_ok=True)
     BUILT.write_text(json.dumps({"built": B.TODAY, "levels": lv, "pages": {t: len(made[t]) for t in TYPES},
                                  "paths": made}, ensure_ascii=False), encoding="utf-8")
