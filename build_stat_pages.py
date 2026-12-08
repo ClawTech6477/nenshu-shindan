@@ -8,6 +8,7 @@
   - 都道府県別 参考表1 (statInfId 000040421202) 性・都道府県別
   - 都道府県別 第1表 (statInfId 000040421167-190) 都道府県・産業・年齢階級別
   - 都道府県別 第3表 (statInfId 000040421195-198) 都道府県・職種(特掲)・性別 → 職種×都道府県ページ
+国税庁 民間給与実態統計調査のページ(上位何%・規模別・業種別・年齢別)は nta_pages.py が作る(段階は同じ設定ファイルの "nta")。
 職種×都道府県ページは段階公開: 公開件数は ~/openclaw/data/seo/nenshu_pref_occ.json の rollout
 (scripts/seo/nenshu_pref_occ_loop.py が掲載率を見て週1で増減)。労働者数の多い組み合わせから出す。
 年収 = きまって支給する現金給与額(月額) x 12 + 年間賞与その他特別給与額。単位は千円→万円に換算。
@@ -844,6 +845,11 @@ def build(argv):
     PO_BUILT.write_text(json.dumps({"built": TODAY, "rollout": rollout, "candidates": len(po_cands), "pages": len(po_paths),
                                     "paths": po_paths}, ensure_ascii=False), encoding="utf-8")
 
+    # --- 国税庁 民間給与実態統計調査のページ(上位何%・規模別・業種別・年齢別。2026-12-08 nta_pages.py)
+    import nta_pages
+    nta_urls, nta_index_html, nta_top_html = nta_pages.build(jobs)
+    urls += nta_urls
+
     # --- 一覧ページ
     p_rows = [['<a href="/nenshu/pref/%02d/">%s</a>' % (PREFS.index(p) + 1, esc(p)), man(pref_ref[short_pref(p)]["男女計"]["annual"])]
               for p in pk]
@@ -858,7 +864,7 @@ def build(argv):
             '<div class="ct-body"><p>%s</p></div>'
             '<h2 class="ct-h2" id="pref">都道府県別の平均年収ランキング</h2>%s'
             '<h2 class="ct-h2">職種別の平均年収ランキング</h2>%s'
-            '%s'
+            '%s%s'
             '<p class="ct-note" style="border:0;padding:0">転職サービスのリンクは、ページ内の職種別ページに掲載しています(アフィリエイト広告を含みます)。</p>'
             '%s</section>'
             % (YEAR, N,
@@ -866,7 +872,7 @@ def build(argv):
                    % (man(nat_annual), top, man(occ[top]["男女計"]["all"]["annual"]), pk[0], man(pref_ref[short_pref(pk[0])]["男女計"]["annual"]))),
                table(["順位", "都道府県", "平均年収(万円)"], p_rows, num_cols=(0, 2)),
                table(["順位", "職種", "平均年収(万円)"], o_rows, num_cols=(0, 2), first_wrap=True),
-               cta_diagnosis("nenshu-index"), source_note()))
+               nta_index_html, cta_diagnosis("nenshu-index"), source_note()))
     title = "職種別・都道府県別の平均年収ランキング｜%d年版(令和7年賃金構造基本統計調査)" % YEAR
     desc = "令和7年賃金構造基本統計調査をもとに、%d職種と47都道府県の平均年収をランキングで掲載。気になる職種・地域の男女別・年齢別の年収も確認できます。" % N
     wr(REPO / "nenshu" / "index.html", page_shell(path, title, desc, [("年収UPシミュレーター", "/"), ("平均年収一覧", None)], body))
@@ -874,9 +880,9 @@ def build(argv):
 
     update_sitemap(urls)
     if do_link:
-        add_internal_links()
+        add_internal_links(nta_top_html)
     stats = dict(occupations_total=len(order), occupations_pages=N, pref_pages=P, pref_occ_pages=len(po_paths),
-                 pref_occ_candidates=len(po_cands), index=1, total=len(urls))
+                 pref_occ_candidates=len(po_cands), nta_pages=len(nta_urls), index=1, total=len(urls))
     (REPO / "nenshu" / "_build_stats.json").write_text(json.dumps(stats, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(stats, ensure_ascii=False))
 
@@ -935,7 +941,7 @@ def _strip_mark(t, closing):
     return re.sub(r"\n?" + re.escape(LINK_MARK) + r".*?" + closing, "", t, flags=re.S)
 
 
-def add_internal_links():
+def add_internal_links(nta_top_html=""):
     pref_links = " / ".join('<a href="/nenshu/pref/%02d/" %s>%s</a>' % (i + 1, A, esc(short_pref(n)))
                             for i, n in enumerate(PREFS))
     top_jobs = [(j, _job_name(j)) for j in TOP_JOBS]
@@ -946,7 +952,8 @@ def add_internal_links():
     block = (LINK_MARK + '<nav aria-label="公的統計の年収データ" style="max-width:720px;margin:24px auto;padding:0 16px;font-size:14px;line-height:2">'
              '<h2 style="font-size:16px;margin:0 0 4px">職種別・都道府県別の平均年収(令和7年賃金構造基本統計調査)</h2>'
              '<p style="margin:0 0 8px"><b>職種別:</b> ' + job_links + ' / <a href="/nenshu/" ' + A + '>全142職種</a></p>'
-             '<p style="margin:0"><b>都道府県別:</b> ' + pref_links + '</p></nav>')
+             '<p style="margin:0"><b>都道府県別:</b> ' + pref_links + '</p>'
+             + ('<p style="margin:8px 0 0"><b>国税庁の統計:</b> ' + nta_top_html + '</p>' if nta_top_html else '') + '</nav>')
     if "</body>" in s:
         idx.write_text(s.replace("</body>", block + "</body>", 1), encoding="utf-8")
     # ブログ記事 → 対応する職種ページ + 一覧。逆向き(職種ページ → 記事)も集める
