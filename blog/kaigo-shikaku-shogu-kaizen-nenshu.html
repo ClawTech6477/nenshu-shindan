@@ -19,7 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700&family=DotGothic16&display=optional" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700&family=DotGothic16&display=optional"></noscript>
-<link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-hero-720.webp" imagesrcset="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-hero-720.webp 720w, /blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-hero-1280.webp 1280w" imagesizes="(max-width: 760px) calc(100vw - 40px), 720px" fetchpriority="high" data-aimg-preload>
+<link rel="preload" as="style" href="style.css" onload="this.rel='stylesheet'"><noscript><link rel="stylesheet" href="style.css"></noscript>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "資格を上げるのと、事業所を変えるのとでは、どちらが給料への影響が大きいですか?", "acceptedAnswer": {"@type": "Answer", "text": "資格は担当業務や加算対象になりやすさに影響しますが、実際の反映額は事業所の加算区分と配分方針で決まります。同じ資格でも事業所によって手取りに差が出るため、資格だけでなく事業所側の条件も合わせて見る必要があります。"}}, {"@type": "Question", "name": "資格を取ったのに給料が変わらないのはなぜですか?", "acceptedAnswer": {"@type": "Answer", "text": "処遇改善加算は資格取得と同時に自動で反映されるものではなく、事業所が体制要件を満たして都道府県等に届出をした後の報酬から算定される仕組みだからです。資格取得と加算区分の変更は別のタイミングで動きます。"}}, {"@type": "Question", "name": "ケアマネジャーは資格の階段の延長として給料が上がりますか?", "acceptedAnswer": {"@type": "Answer", "text": "ケアマネジャーは現場の介助業務からケアプラン作成や調整業務へと役割が変わる区分です。資格階段の到達点ではありますが、処遇改善加算の枠組みも介護職とは扱いが異なるため、単純な上位互換として給料が上がるとは限りません。"}}, {"@type": "Question", "name": "求人票の給与額は、加算を含んだ額と考えていいですか?", "acceptedAnswer": {"@type": "Answer", "text": "求人票だけでは、その事業所がどの加算区分を算定し、どんな配分方針を取っているかまでは読み取れないことが多いです。加算前の基本給なのか加算込みの額なのかは、面接等で確認しておく必要があります。"}}, {"@type": "Question", "name": "資格取得のコストは、いつ回収できますか?", "acceptedAnswer": {"@type": "Answer", "text": "取得コストと資格取得後に増える月々の手取りの比率で回収期間は変わりますが、同じ資格・同じ加算区分でも事業所ごとに配分が異なるため、一律の回収年数は決まりません。事業所ごとの反映実態を事前に把握することが目安を作る近道です。"}}]}
 </script>
@@ -47,9 +48,9 @@
 <div class="wrap">
   <div class="post-head">
     <div class="eyebrow">READING / 介護</div>
-<figure class="aimg aimg--hero" data-aimg><img src="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-hero-1280.webp" srcset="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-hero-720.webp 720w, /blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-hero-1280.webp 1280w" sizes="(max-width: 760px) 100vw, 760px" width="1280" height="720" alt="日差しのある介護施設で、職員が高齢者の腕を支えながら散歩をしている様子。" fetchpriority="high" decoding="async"></figure>
+<figure class="aimg aimg--hero" data-aimg><img src="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-hero-1280.webp" srcset="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-hero-720.webp 720w, /blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-hero-1280.webp 1280w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" width="1280" height="720" alt="介護施設ナースステーションで作業する介護職員" fetchpriority="high" decoding="async"></figure>
 
-    <h1>介護の給料は、資格が上げるのか<br>加算が上げるのか</h1>
+<h1>介護の給料は、資格が上げるのか<br>加算が上げるのか</h1>
     <p class="meta">公開: 2026年8月19日</p>
     <p class="lede">介護の給料の話をすると、必ず資格と処遇改善加算がセットで語られます。片方は個人が身につけるもの、片方は事業所が受け取って配分するもの。この二つは性質がまったく違うのに、混同されたまま比較されがちです。</p>
   </div>
@@ -95,8 +96,6 @@
 <h2 id="a1">資格が上がると、何が変わるのか</h2>
 
     <p>介護職の資格には、一段飛ばしができない階段があります。入口となる介護職員初任者研修(約130時間)で身体介護の基礎を学び、次の実務者研修(約450時間)で喀痰吸引などの医療的ケアの基礎知識が加わります。この実務者研修修了が、国家資格である介護福祉士の受験要件になっている点も押さえておきたいところです。</p>
-<figure class="aimg" data-aimg><img src="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s0-1280.webp" srcset="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s0-720.webp 720w, /blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s0-1280.webp 1280w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" width="1280" height="720" alt="介護施設で利用者をケアする介護職員" loading="lazy" decoding="async"></figure>
-
 <!--RL:PT--><div class="rl-pt"><p class="rl-pt-h">数字で見る</p><p>入口となる介護職員初任者研修(約130時間)で身体介護の基礎を学び、次の実務者研修(約450時間)で喀痰吸引などの医療的ケアの基礎知識が加わります。</p></div><!--/RL:PT-->
 
 <p>介護福祉士は現場業務における最終資格という位置づけで、ここから先はキャリアの方向が変わります。現場で経験年数(実務5年など)を積むと介護支援専門員(ケアマネジャー)の受験資格が得られ、合格するとケアプラン作成や事業所間の調整といった、直接介助とは別の業務が中心になります。さらに経験を重ねると主任ケアマネジャーへ進み、他のケアマネの指導や地域包括支援センターでの業務を担えるようになります。</p>
@@ -110,8 +109,7 @@
     <h2 id="a2">加算が上がると、何が変わるのか</h2>
 
     <p>介護の給与を考えるうえで、まず理解しておきたいのが処遇改善加算という仕組みです。これは介護報酬に組み込まれた公的な制度で、経験や技能のある職員に賃金を重点的に配分することを目的としています。</p>
-<figure class="aimg" data-aimg><img src="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s1-1280.webp" srcset="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s1-720.webp 720w, /blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s1-1280.webp 1280w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" width="1280" height="720" alt="介護施設で利用者を介助する介護職員" loading="lazy" decoding="async"></figure>
-
+<figure class="aimg" data-aimg><img src="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s1-1280.webp" srcset="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s1-720.webp 720w, /blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s1-1280.webp 1280w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" width="1280" height="720" alt="介護施設のリビングとactivity室" loading="lazy" decoding="async"></figure>
 
 <p>一般企業の昇給は、業績や個人の評価に応じて会社が金額を決めます。原資も配分方法も、基本的には会社の裁量です。これに対して処遇改善加算は、まったく違う成り立ちをしています。加算率や算定区分といった大枠は国が制度として設計し、その原資が介護報酬という形で<strong>まず事業所に支払われます</strong>。職員個人の口座に国から直接振り込まれるわけではなく、事業所が受け取った加算を、事業所の定めたルールに従って職員の賃金に反映させるという、二段構えの構造になっているのです。</p>
 
@@ -126,9 +124,6 @@
     <h2 id="a3">資格を取っても、加算は自動では上がらない</h2>
 
     <p>資格を取得すると、翌月の給与明細がすぐに変わると考える方が多いのですが、実際にはそうなりません。処遇改善加算は、職員が資格を取れば自動的に事業所の収入が増える仕組みではなく、事業所側が加算の区分ごとに定められた体制要件を満たし、都道府県・市区町村に届出を行って初めて算定が始まる仕組みだからです。</p>
-<figure class="aimg" data-aimg><img src="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s2-1280.webp" srcset="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s2-720.webp 720w, /blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s2-1280.webp 1280w" sizes="(max-width: 760px) 100vw, 760px" width="1280" height="720" alt="休憩室で職員がホワイトボードを見つめ、資格取得後の給与変化に戸惑っている様子。" loading="lazy" decoding="async"></figure>
-
-
 <p>体制要件には、<strong>キャリアパス要件</strong>(資格や経験に応じた任用要件・賃金体系を就業規則等で整備しているか)や、<strong>職場環境等要件</strong>(研修機会の確保や労働環境の改善に取り組んでいるか)などが含まれます。職員個人が資格を取っても、事業所がこれらの要件を整えていなければ、上位区分の加算そのものが算定できません。</p>
 
 <p>届出には準備期間があります。多くの自治体では、加算区分の変更や新規算定は前月までに計画書等を提出し、翌月以降の適用となる運用が一般的です。さらに事業所内でも、届出書類の作成、法人内での賃金規程の改定、給与計算システムへの反映といった事務processが挟まるため、資格取得の月と加算区分の変更月がそのままずれることになります。</p>
@@ -141,9 +136,6 @@
 <h2 id="a4">同じ資格でも、事業所が違えば手取りは違う</h2>
 
     <p>介護福祉士、初任者研修修了者――同じ資格・同じ加算区分の職員でも、勤め先が違えば手取りに数万円単位の差が出ることがあります。これは「不公平」というより、処遇改善加算という仕組みそのものが持つ性質です。</p>
-<figure class="aimg" data-aimg><img src="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s3-1280.webp" srcset="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s3-720.webp 720w, /blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s3-1280.webp 1280w" sizes="(max-width: 760px) 100vw, 760px" width="1280" height="720" alt="廊下で異なる制服を着た二人の職員が並んで立ち、手取りの差を感じている様子。" loading="lazy" decoding="async"></figure>
-
-
 <p>処遇改善加算は、国が「経験・技能のある職員に重点配分すること」という大枠の方針を示す一方で、誰にいくら配分するかの具体的なルールは事業所側が就業規則や賃金規程で定める設計になっています。加算率や加算区分は公的な基準で決まりますが、その原資を「勤続年数で傾斜配分するか」「役職手当に上乗せするか」「資格手当として一律支給するか」は法人の裁量に委ねられているのです。</p>
 
 <p>そのため、次のようなケースが起こり得ます。</p>
@@ -161,9 +153,6 @@
     <h2 id="a5">資格に投資するなら、回収期間を左右するのは加算の側</h2>
 
     <p>資格を取ること自体にも、費用と時間というコストがかかります。介護職員初任者研修から実務者研修、介護福祉士へと進む道のりは、資格を取れば自動的に給料が上がるわけではないという前提のもとで、まず取得側にどれだけの負担が発生するのかを把握しておく必要があります。</p>
-<figure class="aimg" data-aimg><img src="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s4-1280.webp" srcset="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s4-720.webp 720w, /blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s4-1280.webp 1280w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" width="1280" height="720" alt="介護施設的事务室のカウンターと医療用品" loading="lazy" decoding="async"></figure>
-
-
 <p>実務者研修は、保有している資格によって免除される科目が変わり、受講料もそれに応じて上下します。無資格から受講する場合はカリキュラムの範囲が広く受講料も相応にかかりますが、初任者研修修了者であれば一部科目が免除され、金額を抑えられるのが一般的です。スクールごとに費用の幅があるため、複数の講座案内を比較したうえで、通信と通学のどちらが今の勤務シフトに合うかも含めて検討する価値があります。</p>
 
 <p>介護福祉士国家試験は、受験料に加えて実技試験の費用が発生する場合があります。ただし実務者研修修了者は実技試験が免除されるルートがあり、この免除の有無でトータルコストは変わってきます。さらに合格後には登録手数料も必要になるため、受験料だけでなく登録までの一連の費用を見込んでおくと、想定外の出費に慌てずに済みます。事業所によっては研修受講料の一部補助や、資格取得を条件とした貸付制度を設けているケースもあるため、勤務先の制度をあらかじめ確認しておくと自己負担を抑えられることがあります。</p>
@@ -223,8 +212,6 @@
     <h2 id="a6">資格を上げるか、事業所を選ぶか。決める前に</h2>
 
     <p>ここまで見てきたように、介護職の手取りは一つの要因では決まりません。資格の段階(初任者研修・実務者研修・介護福祉士・ケアマネジャー)によって担当できる業務範囲が変わり、その資格に対して事業所がどの処遇改善加算の区分を届け出ているかで原資の大きさが変わり、さらにその原資をどう配分するか(勤続年数への傾斜、資格手当の金額、賞与か毎月の給与かなど)は事業所の裁量に委ねられています。<strong>資格・加算区分・配分方針という3つの変数</strong>が組み合わさって、初めて手取りの金額が決まる構造になっています。</p>
-<figure class="aimg" data-aimg><img src="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s5-1280.webp" srcset="/blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s5-720.webp 720w, /blog/img/ai/kaigo-shikaku-shogu-kaizen-nenshu-s5-1280.webp 1280w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" width="1280" height="720" alt="介護施設の外観と庭を遠景から" loading="lazy" decoding="async"></figure>
-
 <p>この構造を踏まえると、「給料を上げたい」と思ったときに取れる選択肢は、大きく分けて二つあります。一つは資格を上位に進めること、もう一つは配分方針の良い事業所に移ることです。どちらが有効かは、今の自分がどの段階にいるかによって変わります。すでに介護福祉士まで取得していて、かつ勤務先の加算区分が低い、または配分方針が手薄なのであれば、次に資格を積み増すよりも事業所を変えるほうが手取りへの影響が大きい場合があります。逆に、まだ初任者研修や実務者研修の段階であれば、資格を進めること自体が業務範囲・加算対象双方の面で選択肢を広げます。</p>
 <p>ただし、この判断を自分の勤務先の給与明細だけを見て下すのは危険です。今の手取りが「資格に対して妥当な水準」なのか、それとも「配分方針が薄い事業所に当たっているだけ」なのかは、他の事業所や地域相場と比較して初めて分かります。比較の基準がないまま転職や資格取得を決めると、資格取得の費用と時間をかけたのに反映額が小さかった、あるいは転職しても実は今の職場と大差なかった、というずれが起こり得ます。</p>
 <p>だからこそ、動く前に必要なのは、自分の資格区分・経験年数・地域に対する年収の目安を先に把握しておくことです。基準値があれば、提示された求人条件や現在の給与が高いのか低いのかを、感覚ではなく比較材料として判断できます。まずは無料の年収診断で、自分の条件に対する相場感を確認してみてください。</p>
