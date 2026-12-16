@@ -878,9 +878,11 @@ def build(argv):
     wr(REPO / "nenshu" / "index.html", page_shell(path, title, desc, [("年収UPシミュレーター", "/"), ("平均年収一覧", None)], body))
     urls.insert(0, (path, "0.8"))
 
-    update_sitemap(urls)
     if do_link:
         add_internal_links(nta_top_html)
+    add_related_footer()
+    # 2026-12-17 その場修復: sitemap は最後に書く(内部リンクとフッターが入った後の中身で「変わったか」を見るため)
+    update_sitemap(urls, record=do_link)
     stats = dict(occupations_total=len(order), occupations_pages=N, pref_pages=P, pref_occ_pages=len(po_paths),
                  pref_occ_candidates=len(po_cands), nta_pages=len(nta_urls), index=1, total=len(urls))
     (REPO / "nenshu" / "_build_stats.json").write_text(json.dumps(stats, ensure_ascii=False), encoding="utf-8")
@@ -894,15 +896,55 @@ def wr(p, s):
 
 # ---------------------------------------------------------------- sitemap / 内部リンク
 
-def update_sitemap(urls):
+LASTMOD = REPO / "nenshu" / "_lastmod.json"      # {URLのパス: [中身の指紋, 中身が変わった日]}
+
+
+def _page_fp(text):
+    """ページの中身の指紋。作り直すたびに変わるだけの物(最終確認日・dateModified・関連サイトのフッター)は外して数える"""
+    import hashlib
+    t = re.sub(r"<!--CT-RELATED:START-->.*?<!--CT-RELATED:END-->", "", text, flags=re.S)
+    t = re.sub(r"最終確認日: \d+年\d+月\d+日", "", t)
+    t = re.sub(r'"dateModified": ?"[^"]*"', "", t)
+    return hashlib.sha1(t.encode("utf-8")).hexdigest()[:16]
+
+
+def update_sitemap(urls, record=True):
+    # 2026-12-17 その場修復: lastmod を「作った日」ではなく「中身が変わった日」にする。
+    # 以前は作り直しのたびに全URLが今日になり(12/17 は 2249件すべて)、Google が更新日を当てにできず新しいページの巡回が進まなかった。
     p = REPO / "sitemap.xml"
     s = p.read_text(encoding="utf-8")
     s = re.sub(r"\s*<url>\s*<loc>https://nenshu\.clawtechjp\.com/nenshu/[^<]*</loc>.*?</url>", "", s, flags=re.S)
+    try:
+        led = json.loads(LASTMOD.read_text(encoding="utf-8"))
+    except Exception:
+        led = {}
+    out = {}
+    for u, _ in urls:
+        f = REPO / u.strip("/") / "index.html"
+        old = led.get(u)
+        if not record and old:           # --no-link の作りかけは指紋を取り直さない(内部リンクが無いだけで「変わった」にしない)
+            out[u] = old; continue
+        fp = _page_fp(f.read_text(encoding="utf-8")) if f.exists() else ""
+        out[u] = old if (old and old[0] == fp) else [fp, TODAY]
     add = "".join(
         "\n  <url>\n    <loc>%s%s</loc>\n    <lastmod>%s</lastmod>\n    <changefreq>yearly</changefreq>\n    <priority>%s</priority>\n  </url>"
-        % (BASE, u, TODAY, pr) for u, pr in urls)
+        % (BASE, u, out[u][1], pr) for u, pr in urls)
     s = s.replace("</urlset>", add + "\n</urlset>")
     p.write_text(s, encoding="utf-8")
+    if record:
+        LASTMOD.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+
+
+def add_related_footer():
+    # 2026-12-17 その場修復: 作り直しで全ページのフッターが素に戻り、12/8 に入れた関連サイトの相互リンクが消えていた
+    # (12/17 の作り直しで /nenshu/ 以下 2249 ページから消えた)。生成型のサイトと同じく、作るたびに入れ直す。
+    try:
+        sys.path.insert(0, str(Path.home() / "openclaw" / "scripts" / "seo"))
+        import related_footer
+        n, _ = related_footer.apply_dir(REPO / "nenshu", "nenshu.clawtechjp.com")
+        print("関連サイトのフッター:", n)
+    except Exception as e:
+        print("!! 関連サイトのフッターを入れられなかった:", str(e)[:200], file=sys.stderr)
 
 
 LINK_MARK = "<!-- stat-link -->"
