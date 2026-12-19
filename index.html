@@ -632,6 +632,9 @@ const EFFECTIVE_EPC = {
   technogo: 10.2,           // s00000024757003 実測 EPC23.48x確定率43.26%
   twinpro: 539.9,           // s00000024757002 実測 EPC609.49x確定率88.59%
   zeroichi: 213.5,          // s00000027574001 推定 報酬20,000円x4_面談実施(1.30%)x確定率81.81%
+  hatarako: null,              // 未計測
+  hoikubatake: null,           // 未計測
+  hoikubalance: null,          // 未計測
 };
 
 // A8の表示計測(0.gif)。結果カードを実際に出した案件だけ読む(2026-11-11: 以前はフッターに26本固定で、ページを開くだけで26表示と数えられ、自社確認やクローラで imp が膨らみ CTR(=案件の並び順の入力)が狂っていた)
@@ -667,6 +670,9 @@ const AFFILIATE_URLS = {
   lebchiryo:   "#lebchiryo",   // s00000011866037 レバウェル治療家(会員登録¥11,000)
   massagenavi: "#massagenavi", // s00000026070001 マッサージキャリアナビ(¥9,000)
   oshigoto:    "https://px.a8.net/svt/ejp?a8mat=4BE68R+95U6OQ+4SXU+639IQ",    // s00000022413001 Strategy Consultant Bank(申込2026-10-01)
+  hatarako:    "#hatarako",    // s00000009027008 ナースではたらこ(新規会員登録¥15,000・申請 2026-12-19)
+  hoikubatake: "#hoikubatake", // s00000008824003 ほいく畑(新規人材サービス登録¥5,000・申請 2026-12-19)
+  hoikubalance:"#hoikubalance",// s00000014574002 保育バランス(新規登録¥10,000・申請 2026-12-19)
 };
 
 // ===== GA4計測 安全ラッパー（gtag未定義でもエラーにならない） =====
@@ -748,8 +754,12 @@ const SITES = [
   {name:"国試黒本 治療家エージェント", tags:{dir:["same","wlb","unsure"],job:["therapist"],age:["20","30","40"]}, payout:26000, affi:AFFILIATE_URLS.kokushi, rs:"柔道整復師・鍼灸師に20年の実績。開業相談も"},
   {name:"レバウェル治療家", tags:{dir:["same","new","wlb"],job:["therapist"],age:["20","30","40"]}, payout:11000, affi:AFFILIATE_URLS.lebchiryo, rs:"治療家の転職を専門家が無料でサポート"},
   {name:"マッサージキャリアナビ", tags:{dir:["same","wlb"],job:["therapist"],age:["20","30","40","50"]}, payout:9000, affi:AFFILIATE_URLS.massagenavi, rs:"あん摩マッサージ指圧師に特化した人材紹介"},
-  // 地域密着型。業種を問わないため "*"。実効EPC2,947円と汎用枠では最上位
-  {name:"Strategy Consultant Bank", general:true, tags:{dir:["same","new","wlb","unsure"],job:["*"],age:["20","30","40","50"],income:["high"]}, payout:10000, affi:AFFILIATE_URLS.oshigoto, rs:"コンサル・ハイクラス転職のスペシャリスト。年収アップを目指す人向け"},
+  // 2026-12-19: A8 の正式名は「フリーランスのコンサルタント向け案件紹介サービス」。全職種向け(general・job "*")で登録していたため、
+  //   提携の無い8職種(看護師・保育など)の代打に必ず出ていた。IT職で高収入の、同業種で年収UP/IT・コンサルへ挑戦の人だけへ
+  {name:"Strategy Consultant Bank", tags:{dir:["same","toit"],job:["it"],age:["20","30","40","50"],income:["high"]}, payout:10000, affi:AFFILIATE_URLS.oshigoto, rs:"コンサル・ハイクラス転職のスペシャリスト。年収アップを目指す人向け"},
+  {name:"ナースではたらこ", tags:{dir:["same","wlb","unsure"],job:["nurse"],age:["20","30","40","50"]}, payout:15000, affi:AFFILIATE_URLS.hatarako, rs:"看護師の転職支援。ディップ運営"},
+  {name:"ほいく畑", tags:{dir:["same","wlb","unsure"],job:["childcare"],age:["20","30","40","50"]}, payout:5000, affi:AFFILIATE_URLS.hoikubatake, rs:"保育専門の求人サイト"},
+  {name:"保育バランス", tags:{dir:["same","wlb"],job:["childcare"],age:["20","30","40"]}, payout:10000, affi:AFFILIATE_URLS.hoikubalance, rs:"保育士さんのための転職支援"},
   {name:"ファルマスタッフ", tags:{dir:["same","wlb","unsure"],job:["pharma"],age:["20","30","40","50"]}, payout:65000, affi:AFFILIATE_URLS.pharmastaff, rs:"薬剤師専門。求人・派遣・転職まで"},
 ];
 
@@ -951,7 +961,10 @@ document.getElementById("go").onclick=()=>{
     // 「近日公開」表示のまま離脱させていた。承認済み(#プレースホルダーではない)全プログラム
     // から実効EPC最高の1件を、職種の一致を主張しない「幅広相談先」として最低1件は必ず出す。
     // 未承認(#)リンクを出さない安全設計は維持する(isReadyでの絞り込みは変えない)。
-    if(picked.length === 0){
+    // 2026-12-19: 下の「承認済みで実効EPC最高の1件を代打で出す」は、看護師・保育士などにコンサル向けの案件を出し
+    //   (全職種で診断を通して確認: 8職種が同じ1件)、登録されないうえ、審査に来た広告主に職種と合わない掲載と見られる。
+    //   8/19 に作った「提携準備中+その職種の給与の解説記事へ案内」(scored が0件の時の表示)へ渡す
+    if(false && picked.length === 0){
       const anyReady = dedupe(
         SITES.filter(isReady).map(s=>({...s, sc: effEpcOf(s)}))
       ).sort((a,b)=>b.sc-a.sc);
