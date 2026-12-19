@@ -851,10 +851,11 @@ def build(argv):
                    cta_diagnosis(pid, n), aff_html(pid, aff[1:], matched),
                    ('<p class="ct-note" style="border:0;padding:0">本ページは転職サービスのアフィリエイト広告(PR)を含みます。</p>' if aff else ""),
                    pf, o_rel, c, pf, source_note()))
-        title = "%sの%sの平均年収は約%s万円｜%d年版 全国比較・順位" % (pf, n, man(x["annual"]), YEAR)
+        # 2026-12-19 ③: 「〇〇県 看護師求人 給料」で2〜5位なのにクリック0=題が統計の言い方だけ。給料の語と求人と比べる使い方を出す
+        title = "%sの%sの給料・平均年収は約%s万円｜%d年版 全国%d位" % (pf, n, man(x["annual"]), YEAR, prk)
         if len(title) > 60:  # 2026-11-11 SEO監査29
             title = "%sの%sの平均年収は約%s万円｜%d年版 全国順位" % (pf, n, man(x["annual"]), YEAR)
-        desc = ("%sの%sの平均年収は約%s万円(月給約%s万円+賞与等約%s万円)。全国の%sより%s、%d都道府県中%d位。令和7年賃金構造基本統計調査より。"
+        desc = ("%sの%sの平均年収は約%s万円(月給約%s万円+賞与等約%s万円)。全国の%sより%s、%d都道府県中%d位。求人の給料が相場より高いか比べられます。令和7年賃金構造基本統計調査より。"
                 % (pf, n, man(x["annual"]), man1(x["cash"]), man(x["bonus"]), n,
                    ("%s万円%s" % ("{:,}".format(abs(dn)), "高い" if dn > 0 else "低い")) if abs(dn) >= 1 else "ほぼ同じ", len(rs), prk))
         crumbs = [("年収UPシミュレーター", "/"), ("平均年収一覧", "/nenshu/"), (pf, "/nenshu/pref/%02d/" % c), (n, path)]
