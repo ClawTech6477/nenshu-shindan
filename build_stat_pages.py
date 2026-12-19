@@ -327,6 +327,32 @@ def load_affiliates():
     return {k: [s for s in v if ok.get(s.get("key")) == s.get("url")] for k, v in jobs.items()}
 
 
+# 2026-12-19 統計のページ→診断の入口で、見ていた職種を選んだ状態で診断を開く(読まれた→診断 7.6%=118中9 を上げる)。
+#   入口が全部トップ(/)で、来た人は職種・年代・年収を選び直していた。診断(index.html)は ?job= を受けて職種を選んでおく
+DIAG_JOBS = JOB_KEYWORDS + [
+    ("rehab", ["理学療法士", "作業療法士", "言語聴覚士", "視能訓練士"]),
+    ("therapist", ["柔道整復師", "あん摩", "はり師", "きゅう師", "鍼灸"]),
+    ("sales", ["営業職", "販売営業", "営業従事者"]),
+    ("service", ["販売店員", "販売従事者", "接客", "飲食物調理", "給仕"]),
+    ("maker", ["製造", "生産工程", "組立", "機械加工", "金属加工"]),
+    ("other", ["教員", "教師"]),   # 診断に教員の選択肢は無い。「その他」を選んでおく(ボタンの文言は変えない)
+]
+DIAG_LABEL = {"pharma": "薬剤師", "care": "介護・福祉", "nurse": "看護師", "childcare": "保育", "it": "IT・Web", "constr": "建設・不動産",
+              "acct": "事務・経理", "rehab": "リハビリ職", "therapist": "治療家・整体", "sales": "営業", "service": "販売・サービス", "maker": "製造"}
+
+
+def diag_job(name):
+    for key, kws in DIAG_JOBS:
+        if name and any(k in name for k in kws):
+            return key
+    return None
+
+
+def diag_href(page_id, name=None, placement="stat"):
+    j = diag_job(name)
+    return ("/?job=%s&src=%s#form" % (j, esc(placement)) if j else "/"), (DIAG_LABEL.get(j) if j else None)
+
+
 def pick_affiliates(name, jobs):
     """職種名に合う承認済みサービス(実効EPC順)。無ければ全体上位2件。"""
     for key, kws in JOB_KEYWORDS:
@@ -390,13 +416,14 @@ def early_html(page_id, aff, occ_name):
     if aff:
         return aff_html(page_id, aff[:1], True, "stat_early")
     eb, h, p, btn = EARLY_COPY.get(copy, EARLY_COPY["A"])
+    href, lab = diag_href(page_id, occ_name, "stat_early")
     return ('<aside class="ct-panel ct-cta-card" aria-label="診断">'
             '<p class="ct-eyebrow">%s</p>'
             '<h2 class="ct-h3">%s</h2>'
             '<p>%s</p>'
-            '<a class="ct-btn ct-btn--primary" href="/" onclick="if(window.gtag)gtag(\'event\',\'internal_click\','
-            "{src:'%s',to:'diagnosis',placement:'stat_early'})\">%s</a></aside>"
-            % (esc(eb), esc(h % occ_name), esc(p), esc(page_id), esc(btn)))
+            '<a class="ct-btn ct-btn--primary" href="%s" onclick="if(window.gtag)gtag(\'event\',\'internal_click\','
+            "{src:'%s',to:'diagnosis',placement:'stat_early',job:'%s'})\">%s</a></aside>"
+            % (esc(eb), esc(h % occ_name), esc(p), href, esc(page_id), esc(diag_job(occ_name) or ""), esc(("%sで" % lab + btn) if lab else btn)))
 
 
 def table(headers, rows, num_cols=(), first_wrap=False):
@@ -487,12 +514,13 @@ def page_shell(path, title, desc, crumbs, body_html, jobj_extra=None):
            ld2=('\n<script type="application/ld+json">%s</script>' % json.dumps(jobj_extra, ensure_ascii=False)) if jobj_extra else "")
 
 
-def cta_diagnosis(page_id):
+def cta_diagnosis(page_id, occ_name=None):
+    href, lab = diag_href(page_id, occ_name, "stat_bottom")
     return ('<aside class="ct-panel ct-panel--raised ct-cta-card" aria-label="診断">'
             '<p class="ct-eyebrow">4つの質問・30秒</p><h2 class="ct-h3">あなたの適正年収を診断する</h2>'
             '<p>平均はあくまで全体の目安です。業種・年代・今後の志向を選ぶと、あなたの適正年収と上げられる金額の目安がわかります。登録不要・無料です。</p>'
-            '<a class="ct-btn ct-btn--primary" href="/" onclick="if(window.gtag)gtag(\'event\',\'internal_click\','
-            "{src:'%s',to:'diagnosis'})\">無料で診断する</a></aside>" % esc(page_id))
+            '<a class="ct-btn ct-btn--primary" href="%s" onclick="if(window.gtag)gtag(\'event\',\'internal_click\','
+            "{src:'%s',to:'diagnosis',job:'%s'})\">%s</a></aside>" % (href, esc(page_id), esc(diag_job(occ_name) or ""), esc(("%sで無料で診断する" % lab) if lab else "無料で診断する")))
 
 
 def source_note():
@@ -651,7 +679,7 @@ def build(argv):
                    "".join("<p>%s</p>" % esc(s) for s in sents),
                    esc(n), t_main + early_html(sid, aff, n),
                    ("<h2 class=\"ct-h2\">年齢階級別の年収</h2>" + t_age) if t_age else "",
-                   t_size, occ_pref_html(n), cta_diagnosis(sid), aff_html(sid, aff[1:], matched),
+                   t_size, occ_pref_html(n), cta_diagnosis(sid, n), aff_html(sid, aff[1:], matched),
                    ('<p class="ct-note" style="border:0;padding:0">本ページは転職サービスのアフィリエイト広告(PR)を含みます。</p>' if aff else ""),
                    rel, source_note()))
         title = "%sの平均年収は約%s万円｜%d年版 男女別・年齢別・企業規模別" % (n, man(ann), YEAR)
@@ -820,7 +848,7 @@ def build(argv):
                    esc(n), ("約%s万円%s" % ("{:,}".format(abs(dn)), "高い" if dn > 0 else "低い")) if abs(dn) >= 1 else "ほぼ同じ", len(rs), prk,
                    "".join("<p>%s</p>" % esc(t) for t in sents), pf, esc(n), t_main + early_html(pid, aff, n), esc(n), t_near,
                    slug[n], esc(n), esc(q1), esc(a1), esc(q2), esc(a2),
-                   cta_diagnosis(pid), aff_html(pid, aff[1:], matched),
+                   cta_diagnosis(pid, n), aff_html(pid, aff[1:], matched),
                    ('<p class="ct-note" style="border:0;padding:0">本ページは転職サービスのアフィリエイト広告(PR)を含みます。</p>' if aff else ""),
                    pf, o_rel, c, pf, source_note()))
         title = "%sの%sの平均年収は約%s万円｜%d年版 全国比較・順位" % (pf, n, man(x["annual"]), YEAR)

@@ -1112,6 +1112,22 @@ document.getElementById("go").onclick=()=>{
   }catch(e){}
 })();
 
+// ===== 統計のページから来た人の職種を選んでおく(2026-12-19) =====
+// 統計のページ(/nenshu/...)の入口は ?job=<職種>&src=<置き場所> を付けて来る。見ていた職種を選び直させない
+// (読まれた→診断が 7.6% だった)。結果の復元(#r=)の時は何もしない。数えるのは prefill(診断の開始は今までどおり最初の操作で数える)
+(function(){
+  try{
+    if(location.hash.indexOf("#r=")===0) return;
+    const q = new URLSearchParams(location.search), j = q.get("job");
+    const sel = document.getElementById("job");
+    if(!j || st.job || ![...sel.options].some(o=>o.value===j)) return;
+    sel.value = j; st.job = j; sync();
+    track("prefill", {job:j, src:q.get("src")||""});
+    const f = document.querySelector(".sheet-form") || sel;
+    requestAnimationFrame(()=>f.scrollIntoView({block:"start", behavior: NO_MOTION() ? "auto" : "smooth"}));
+  }catch(e){}
+})();
+
 // ===== LINE誘導（URL未設定の間はカードごと非表示） =====
 const lb=document.getElementById("linebtn");
 if(LINE_URL && LINE_URL !== "#line"){
