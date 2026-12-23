@@ -1128,11 +1128,12 @@ document.getElementById("go").onclick=()=>{
   }catch(e){}
 })();
 
-// ===== 県ページの計算から来た人の年代・年収を選んでおく(2026-12-24) =====
-// 年収はURLに残さず sessionStorage で受け取り、1回で消す。渡す側は build_stat_pages.pref_calc。診断の開始は今までどおり最初の操作で数える
+// ===== 県ページの計算・「上位何%」の年代ボタンから来た人の年代・年収を選んでおく(2026-12-24) =====
+// 年収はURLに残さず sessionStorage で受け取り、1回で消す。渡す側は build_stat_pages.pref_calc と nta_pages.joui_early。診断の開始は今までどおり最初の操作で数える
 (function(){
   try{
-    if(new URLSearchParams(location.search).get("src")!=="pref_calc" || location.hash.indexOf("#r=")===0) return;
+    const src = new URLSearchParams(location.search).get("src");
+    if(!["pref_calc","joui_age"].includes(src) || location.hash.indexOf("#r=")===0) return;
     const c = JSON.parse(sessionStorage.getItem("nenshu_calc")||"null");
     sessionStorage.removeItem("nenshu_calc");
     if(!c || !(c.income>0)) return;
@@ -1145,7 +1146,7 @@ document.getElementById("go").onclick=()=>{
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true":"false");
     });
     sync();
-    track("prefill", {src:"pref_calc"});
+    track("prefill", {src:src});
     const f = document.querySelector(".sheet-form") || document.getElementById("income");
     requestAnimationFrame(()=>f.scrollIntoView({block:"start", behavior: NO_MOTION() ? "auto" : "smooth"}));
   }catch(e){}

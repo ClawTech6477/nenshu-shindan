@@ -320,6 +320,23 @@ def early(page_id, aff, topic):
             % (B.esc(topic), B.esc(page_id)))
 
 
+def joui_early(page_id, x):
+    """「年収◯万円は上位何%」の最初の数字のすぐ下の入口(2026-12-24)。押した年代と、見ていた年収を選んだ状態で診断が開く。
+    ChatGPT などから集計ページに来た人が56日で1人も診断へ進まず、前の入口は表の後ろで、年収も選び直しだった。
+    値は sessionStorage で渡す(受け取りは index.html の「計算から来た人」)。JS が動かない時は普通の診断へ開くだけ"""
+    btns = "".join('<a class="ct-btn" href="/?src=joui_age#form" data-age="%s">%s</a>' % (v, lab)
+                   for v, lab in (("20", "20〜30歳"), ("30", "31〜40歳"), ("40", "41〜50歳"), ("50", "51歳以上")))
+    return ('<aside class="ct-panel ct-cta-card" id="joui-age" style="margin:var(--ct-s-4) 0" aria-label="診断">'
+            '<p class="ct-eyebrow">登録不要・無料</p>'
+            '<h2 class="ct-h3">年収%s万円は、あなたの適正年収より高い?低い?</h2>'
+            '<p>年代を選ぶと、この年収を入れた状態で診断が開きます。残りは業種と志向の2問です。</p>'
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:var(--ct-s-3)">%s</div></aside>'
+            '<script>document.querySelectorAll("#joui-age a").forEach(function(a){a.addEventListener("click",function(){'
+            'try{sessionStorage.setItem("nenshu_calc",JSON.stringify({age:a.dataset.age,income:%d}))}catch(e){}'
+            "if(window.gtag)gtag('event','internal_click',{src:'%s',to:'diagnosis',placement:'joui_age',transport_type:'beacon'})})});</script>"
+            % ("{:,}".format(x), btns, x, B.esc(page_id)))
+
+
 def pr_note(aff):
     return '<p class="ct-note" style="border:0;padding:0">本ページは転職サービスのアフィリエイト広告(PR)を含みます。</p>' if aff else ""
 
@@ -453,10 +470,10 @@ def build(jobs):
                                           + [("%s万円を超える人%s" % ("{:,}".format(x), "(男女計)" if men else ""), pct(p), nin(n)),
                                            ("平均給与", "%s万円" % man(tot_sx["avg"]), sname),
                                            ("中央値(推計)", "%s万円" % "{:,}".format(int(round(med[sx]))), sname)])
+                               + joui_early(pid, x)
                                + '<div class="ct-body">%s</div>' % "".join("<p>%s</p>" % B.esc(s) for s in sents)
                                + (men_html(D, x) if men else "")
                                + '<h2 class="ct-h2">給与階級別の人数と割合(%s)</h2>' % sname + dist_table(dist, x if not interp else None)
-                               + early(pid, [], "年収%s万円" % "{:,}".format(x))
                                + ('<h2 class="ct-h2">業種別: 年収%s万円を超える人の割合</h2>' % "{:,}".format(x)
                                   + B.table(["業種", "割合(男女計)"], [[h, pct(q)] for q, h in ind_rows], num_cols=(1,), first_wrap=True) if ind_rows else "")
                                + ('<h2 class="ct-h2">事業所の規模別: 年収%s万円を超える人の割合</h2>' % "{:,}".format(x)
