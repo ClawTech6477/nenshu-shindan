@@ -462,6 +462,21 @@ def _title_overrides():
 
 
 _TITLE_OV = None
+PAGE_RULES = Path.home() / ".openclaw" / "data" / "seo" / "page_rules.json"
+_RULES = None
+
+
+def page_arm(rule, n):
+    """題の型の試し(2026-12-24)。stage=half は番号が奇数のページだけ・all は全部が新しい題。書き手=win_rules.c_page_rules、
+    判定=openclaw/scripts/seo/page_winners.judge(is_new と同じ式)。ファイルが無い・none なら今までの題"""
+    global _RULES
+    if _RULES is None:
+        try:
+            _RULES = json.loads(PAGE_RULES.read_text(encoding="utf-8")).get("rules") or {}
+        except Exception:
+            _RULES = {}
+    stage = (_RULES.get(rule) or {}).get("stage", "none")
+    return stage == "all" or (stage == "half" and n % 2 == 1)
 
 
 def page_shell(path, title, desc, crumbs, body_html, jobj_extra=None):
@@ -523,6 +538,33 @@ def cta_diagnosis(page_id, occ_name=None):
             '<p>平均はあくまで全体の目安です。業種・年代・今後の志向を選ぶと、あなたの適正年収と上げられる金額の目安がわかります。登録不要・無料です。</p>'
             '<a class="ct-btn ct-btn--primary" href="%s" onclick="if(window.gtag)gtag(\'event\',\'internal_click\','
             "{src:'%s',to:'diagnosis',job:'%s'})\">%s</a></aside>" % (href, esc(page_id), esc(diag_job(occ_name) or ""), esc(("%sで無料で診断する" % lab) if lab else "無料で診断する")))
+
+
+def pref_calc(pf, code, al):
+    """県ページの最初の表の直後: 年齢と年収を入れると、その県の同年代の平均との差が出る(2026-12-24)。県ページだけ途中の入口が無く、
+    56日で検索などから47人→診断0人。入れた値は送らず、診断へは sessionStorage で渡す(URL に年収を残さない)。index.html の「計算から来た人」と対。"""
+    opts, data = [], []
+    for lab, x in al:
+        low = 0 if lab.startswith(("〜", "～", "~")) else int(re.match(r"\d+", lab).group())
+        band = "" if low < 20 else str(min(low // 10 * 10, 50))
+        opts.append('<option value="%d"%s>%s</option>' % (len(data), " selected" if low == 30 else "", esc(age_label(lab))))
+        data.append([age_label(lab), int(man(x["annual"]).replace(",", "")), band])
+    return ('<form class="ct-panel ct-panel--raised" id="calc" style="margin:var(--ct-s-5) 0" onsubmit="return false">'
+            '<h2 class="ct-h3">あなたの年収は、%sの同年代より高い?</h2>'
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:var(--ct-s-3);margin-top:var(--ct-s-3)">'
+            '<div class="ct-field"><label class="ct-label" for="calc-a">年齢</label><select class="ct-select" id="calc-a">%s</select></div>'
+            '<div class="ct-field"><label class="ct-label" for="calc-x">年収(額面・万円)</label>'
+            '<input class="ct-input ct-num" id="calc-x" type="number" inputmode="numeric" min="0" max="10000" step="10" placeholder="例 520"></div></div>'
+            '<p id="calc-out" aria-live="polite" style="margin-top:var(--ct-s-3)">年収を入れると、平均との差が出ます。入力した数字は送信しません。</p>'
+            '<a class="ct-btn ct-btn--primary" id="calc-go" style="margin-top:var(--ct-s-3)" href="/?src=pref_calc#form" hidden>この年収のまま診断する</a></form>'
+            '<script>(function(){var D=%s,g=function(i){return document.getElementById("calc-"+i)},a=g("a"),x=g("x"),o=g("out"),b=g("go"),n=0;'
+            'function f(){var v=parseFloat(x.value),d=D[a.value],k;if(!(v>=50&&v<=10000)){b.hidden=true;o.textContent=x.value?"50〜10,000の数字(万円)を入れてください。":"年収を入れると、平均との差が出ます。入力した数字は送信しません。";return}'
+            'k=Math.round(v-d[1]);o.textContent="%sの"+d[0]+"の平均は約"+d[1].toLocaleString()+"万円。あなたは"+(k===0?"ほぼ平均どおりです。":"平均より約"+Math.abs(k).toLocaleString()+"万円"+(k>0?"高い":"低い")+"です。");'
+            'b.hidden=false;if(!n){n=1;if(window.gtag)gtag("event","nta_calc",{page:"pref"})}}'
+            'x.addEventListener("input",f);a.addEventListener("change",f);b.addEventListener("click",function(){'
+            'try{sessionStorage.setItem("nenshu_calc",JSON.stringify({age:D[a.value][2],income:parseFloat(x.value)}))}catch(e){}'
+            "if(window.gtag)gtag('event','internal_click',{src:'pref%s',to:'diagnosis',placement:'pref_calc'})})})();</script>"
+            % (esc(pf), "".join(opts), json.dumps(data, ensure_ascii=False), esc(pf), code))
 
 
 def source_note():
@@ -687,6 +729,8 @@ def build(argv):
         title = "%sの平均年収は約%s万円｜%d年版 男女別・年齢別・企業規模別" % (n, man(ann), YEAR)
         if len(title) > 60:  # 2026-11-11 SEO監査29: 職種名が長い時は検索結果で切れないよう末尾を詰める
             title = "%sの平均年収は約%s万円｜%d年版 男女別・年齢別" % (n, man(ann), YEAR)
+        if page_arm("nenshu_title_salary", int(sid[1:])):
+            title = title.replace("の平均年収は", "の給料・平均年収は", 1)
         desc = ("%sの平均年収は約%s万円(月給約%s万円+賞与等約%s万円)。平均年齢%s歳・勤続%s年。令和7年賃金構造基本統計調査から男女別・年齢別・企業規模別の年収を掲載。"
                 % (n, man(ann), man1(cash), man(bonus), a["age"], a["ten"]))
         crumbs = [("年収UPシミュレーター", "/"), ("平均年収一覧", "/nenshu/"), (n, path)]
@@ -770,7 +814,7 @@ def build(argv):
                 '<h2 class="ct-h3" style="margin-top:var(--ct-s-5)">全国の職種別 平均年収(上位)</h2><ul>%s</ul>'
                 '<ul style="margin-top:var(--ct-s-3)"><li><a href="/nenshu/">職種別・都道府県別の平均年収一覧</a></li></ul></nav>'
                 '%s</section>'
-                % (pf, man(ann), YEAR, pr, "".join("<p>%s</p>" % esc(s) for s in sents), pf, t_main,
+                % (pf, man(ann), YEAR, pr, "".join("<p>%s</p>" % esc(s) for s in sents), pf, t_main + (pref_calc(pf, code, al) if t_age else ""),
                    ("<h2 class=\"ct-h2\">年齢階級別の年収</h2>" + t_age) if t_age else "",
                    ("<h2 class=\"ct-h2\">産業別の年収</h2>" + t_ind) if t_ind else "", t_po,
                    cta_diagnosis("pref" + code), aff_html("pref" + code, aff, False), rel, occ_rel, source_note()))

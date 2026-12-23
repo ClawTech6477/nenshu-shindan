@@ -464,6 +464,8 @@ def build(jobs):
                                + faq_html(faqs) + B.cta_diagnosis(pid) + B.aff_html(pid, top_aff, False) + pr_note(top_aff)
                                + related("ほかの年収の位置", links) + note_html(interp, True))
                 title = "年収%s万円は%s上位何%%?約%s|%d年分 国税庁の統計" % ("{:,}".format(x), (sname + "で") if sslug else "", pct(p), YEAR_W)
+                if B.page_arm("nenshu_title_share", x // 100):
+                    title = "年収%s万円を超える%sの割合は約%s|%s%d年分 国税庁の統計" % ("{:,}".format(x), sname if sslug else "人", pct(p), "" if sslug else "男性・女性別 ", YEAR_W)
                 desc = ("年収%s万円を超える人は%s給与所得者の約%s(%s)。国税庁 民間給与実態統計調査(令和7年分)の給与階級別の人数から計算。男女別・業種別・従業員規模別の割合も掲載。"
                         % ("{:,}".format(x), (sname + "の") if sslug else "", pct(p), nin(n)))
                 if men:   # 題の「男性」の%は男性の値(seo_keyword_inject の title_numbers_ok が同じ事を検査する)

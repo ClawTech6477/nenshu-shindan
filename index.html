@@ -1128,6 +1128,29 @@ document.getElementById("go").onclick=()=>{
   }catch(e){}
 })();
 
+// ===== 県ページの計算から来た人の年代・年収を選んでおく(2026-12-24) =====
+// 年収はURLに残さず sessionStorage で受け取り、1回で消す。渡す側は build_stat_pages.pref_calc。診断の開始は今までどおり最初の操作で数える
+(function(){
+  try{
+    if(new URLSearchParams(location.search).get("src")!=="pref_calc" || location.hash.indexOf("#r=")===0) return;
+    const c = JSON.parse(sessionStorage.getItem("nenshu_calc")||"null");
+    sessionStorage.removeItem("nenshu_calc");
+    if(!c || !(c.income>0)) return;
+    const y = c.income;
+    st.income = y<=300?"250" : y<=400?"350" : y<=500?"450" : y<=700?"600" : y<=1000?"850" : "1100";
+    document.getElementById("income").value = st.income;
+    document.querySelectorAll("#age button").forEach(b=>{
+      const on = b.dataset.v===c.age;
+      if(on) st.age = c.age;
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true":"false");
+    });
+    sync();
+    track("prefill", {src:"pref_calc"});
+    const f = document.querySelector(".sheet-form") || document.getElementById("income");
+    requestAnimationFrame(()=>f.scrollIntoView({block:"start", behavior: NO_MOTION() ? "auto" : "smooth"}));
+  }catch(e){}
+})();
+
 // ===== LINE誘導（URL未設定の間はカードごと非表示） =====
 const lb=document.getElementById("linebtn");
 if(LINE_URL && LINE_URL !== "#line"){
