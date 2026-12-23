@@ -42,6 +42,8 @@ TYPE_NAME = {"joui": "年収は上位何%", "kibo": "従業員規模別の平均
 SEXES = (("計", None, "男女計"), ("男", "dansei", "男性"), ("女", "josei", "女性"))
 
 JOUI_X = list(range(200, 1001, 50)) + [1200, 1500, 2000, 2500]   # 1,200万は検索候補に出る(12/8)・1,000〜1,500万の階級の中の推計
+# 「年収◯万 男性 割合」で探されている額。題と最初の答えに男性の割合を出す(2026-12-24 題だけ「男性」にして男女計の%を残した誤りの訂正)
+JOUI_MEN = (450, 550, 750, 850)
 KIBO = [("１～４人", "1-4", "1〜4人"), ("５～９人", "5-9", "5〜9人"), ("10人以上", "10-29", "10〜29人"),
         ("30人以上", "30-99", "30〜99人"), ("100人以上", "100-499", "100〜499人"), ("500人以上", "500-999", "500〜999人"),
         ("1,000人以上", "1000-4999", "1,000〜4,999人"), ("5,000人以上", "5000", "5,000人以上")]
@@ -246,6 +248,22 @@ def age_disp(lab):
     return lab.replace("～", "〜")
 
 
+def med_word(x, m):
+    d = (x - m) / m
+    return "真ん中%s%s" % ("より" if abs(d) < 0.2 else "を大きく", ("少し上" if d > 0 else "少し下") if abs(d) < 0.2 else ("上回る位置" if d > 0 else "下回る位置"))
+
+
+def men_html(D, x):
+    """男女別に見た割合の表と、男性の給与階級の分布。数字は全部 share / above から"""
+    rows = []
+    for y in [y for y in JOUI_X if 400 <= y <= 1000]:
+        cells = ["{:,}万円".format(y)] + [pct(share(D["dist"][s], y)[0]) for s in ("計", "男", "女")] + [nin(above(D["dist"]["男"], y)[0])]
+        rows.append(["<b>%s</b>" % c for c in cells] if y == x else ['<a href="/nenshu/joui/%d/">%s</a>' % (y, cells[0])] + cells[1:])
+    return ('<h2 class="ct-h2">男女別: 年収ごとの「超える人の割合」</h2>'
+            + B.table(["年収", "男女計", "男性", "女性", "超える男性の人数"], rows, num_cols=(1, 2, 3, 4))
+            + '<h2 class="ct-h2">男性の給与階級別の人数と割合</h2>' + dist_table(D["dist"]["男"], (x // 100 + 1) * 100))
+
+
 def note_html(interp=False, med=False):
     extra = ""
     if interp:
@@ -421,12 +439,22 @@ def build(jobs):
                 if lv["joui"] >= 2:
                     links += [("/nenshu/joui/%d/%s" % (x, (s2 + "/") if s2 else ""), "年収%s万円は%s上位何%%?" % ("{:,}".format(x), (n2 + "で") if s2 else ""))
                               for _, s2, n2 in SEXES if s2 != sslug]
-                body = section(EYEBROW, "年収%s万円は%s上位約%s【%d年分・国税庁】" % ("{:,}".format(x), (sname + "で") if sslug else "", pct(p), YEAR_W),
+                men = sx == "計" and x in JOUI_MEN
+                h1 = "年収%s万円は%s上位約%s【%d年分・国税庁】" % ("{:,}".format(x), (sname + "で") if sslug else "", pct(p), YEAR_W)
+                if men:
+                    h1 = "年収%d万円の男性は上位約%s(男女計は約%s)【%d年分・国税庁】" % (x, pct(pm), pct(p), YEAR_W)
+                    lead_men = ("年収%d万円を超える人は、男性で約%s、女性で約%s、男女計で約%sです。男性の真ん中(中央値)は約%d万円なので、%d万円は男性の中では%s、働く人全体では真ん中(約%d万円)%sにあたります。"
+                                % (x, pct(pm), pct(pf), pct(p), round(med["男"]), x, med_word(x, med["男"]), round(med["計"]), med_word(x, med["計"])[3:]))
+                    faqs.insert(0, ("男性で年収%d万円は上位何%%ですか?" % x, "上位約%sです。1年を通じて勤務した男性の給与所得者のうち、%d万円を超える人は%sです(階級の中を均等と仮定した推計)。"
+                                    % (pct(pm), x, nin(above(D["dist"]["男"], x)[0]))))
+                body = section(EYEBROW, h1, lead_men if men else
                                "%s万円を超える人は%s(%s)。%s" % ("{:,}".format(x), nin(n), "推計" if interp else "表の値", "業種別・事業所の規模別の割合も載せています。" if sx == "計" else "男女計との比較も載せています。"),
-                               stats_html([("%s万円を超える人" % "{:,}".format(x), pct(p), nin(n)),
+                               stats_html(([("%d万円を超える男性" % x, pct(pm), nin(above(D["dist"]["男"], x)[0])), ("%d万円を超える女性" % x, pct(pf), nin(above(D["dist"]["女"], x)[0]))] if men else [])
+                                          + [("%s万円を超える人%s" % ("{:,}".format(x), "(男女計)" if men else ""), pct(p), nin(n)),
                                            ("平均給与", "%s万円" % man(tot_sx["avg"]), sname),
                                            ("中央値(推計)", "%s万円" % "{:,}".format(int(round(med[sx]))), sname)])
                                + '<div class="ct-body">%s</div>' % "".join("<p>%s</p>" % B.esc(s) for s in sents)
+                               + (men_html(D, x) if men else "")
                                + '<h2 class="ct-h2">給与階級別の人数と割合(%s)</h2>' % sname + dist_table(dist, x if not interp else None)
                                + early(pid, [], "年収%s万円" % "{:,}".format(x))
                                + ('<h2 class="ct-h2">業種別: 年収%s万円を超える人の割合</h2>' % "{:,}".format(x)
@@ -438,6 +466,10 @@ def build(jobs):
                 title = "年収%s万円は%s上位何%%?約%s|%d年分 国税庁の統計" % ("{:,}".format(x), (sname + "で") if sslug else "", pct(p), YEAR_W)
                 desc = ("年収%s万円を超える人は%s給与所得者の約%s(%s)。国税庁 民間給与実態統計調査(令和7年分)の給与階級別の人数から計算。男女別・業種別・従業員規模別の割合も掲載。"
                         % ("{:,}".format(x), (sname + "の") if sslug else "", pct(p), nin(n)))
+                if men:   # 題の「男性」の%は男性の値(seo_keyword_inject の title_numbers_ok が同じ事を検査する)
+                    title = "年収%d万円の男性は上位約%s|男女計・女性の割合も【国税庁 令和7年分】" % (x, pct(pm))
+                    desc = ("年収%d万円を超える人は男性で約%s、女性で約%s、男女計で約%s。国税庁 民間給与実態統計調査(令和7年分)の給与階級別の人数から計算し、年収ごとの男女別の割合と男性の分布も掲載。"
+                            % (x, pct(pm), pct(pf), pct(p)))
                 crumbs = crumbs0 + [("年収%s万円%s" % ("{:,}".format(x), ("(" + sname + ")") if sslug else ""), path)]
                 emit("joui", path, title, desc, crumbs, body,
                      ld(path, "年収%s万円を超える給与所得者の割合(%s・令和7年分)" % ("{:,}".format(x), sname), desc, faqs))
