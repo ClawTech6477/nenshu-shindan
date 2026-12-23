@@ -30,6 +30,8 @@ from pathlib import Path
 
 import openpyxl
 
+import pref_extra
+
 REPO = Path(__file__).resolve().parent
 CACHE = Path.home() / "openclaw" / "data" / "estat_cache"
 BASE = "https://nenshu.clawtechjp.com"
@@ -858,6 +860,8 @@ def build(argv):
         desc = ("%sの%sの平均年収は約%s万円(月給約%s万円+賞与等約%s万円)。全国の%sより%s、%d都道府県中%d位。求人の給料が相場より高いか比べられます。令和7年賃金構造基本統計調査より。"
                 % (pf, n, man(x["annual"]), man1(x["cash"]), man(x["bonus"]), n,
                    ("%s万円%s" % ("{:,}".format(abs(dn)), "高い" if dn > 0 else "低い")) if abs(dn) >= 1 else "ほぼ同じ", len(rs), prk))
+        # 2026-12-24 公式の値を手で確かめたページだけ中身を足す(東京都の教員)
+        title, desc, body, faq = pref_extra.apply(sys.modules[__name__], c, slug[n], title, desc, body, faq, early_html(pid, aff, n))
         crumbs = [("年収UPシミュレーター", "/"), ("平均年収一覧", "/nenshu/"), (pf, "/nenshu/pref/%02d/" % c), (n, path)]
         wr(REPO / path.strip("/") / "index.html", page_shell(path, title, desc, crumbs, body, faq))
         urls.append((path, "0.5"))
