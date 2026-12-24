@@ -243,6 +243,17 @@
   .xshare .xmark{font-size:17px;font-weight:900;}
   .lineshare{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--green);}
   .lineshare:active{background:var(--green-deep);}
+  /* 結果の「次の一歩」(2026-12-24): 広告の対象の人・合わない時の行き先 */
+  .site .pr{display:inline-block;margin-right:8px;padding:0 6px;border:1px solid var(--ink-soft);border-radius:3px;font-family:var(--f-body);font-size:11px;font-weight:700;line-height:1.6;color:var(--ink-soft);vertical-align:2px;}
+  .site .who{font-size:13px;line-height:1.7;margin:-7px 0 15px;color:var(--ink);}
+  .site .who b{display:block;font-size:12px;color:var(--ink-soft);}
+  .nextstep{margin:22px 0 0;}
+  .nextstep h3{font-size:14.5px;font-weight:700;line-height:1.6;margin:0 0 10px;}
+  .nextstep a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:12px 16px;margin-top:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper-2);color:var(--ink);font-size:14px;font-weight:700;line-height:1.6;text-decoration:none;}
+  .nextstep a small{display:block;font-size:12px;font-weight:500;color:var(--ink-soft);}
+  .nextstep a.main{background:var(--shu);border-color:var(--shu);color:#fff;}
+  .nextstep a.main small{color:#fff;}
+  .nextstep a>span:last-child{flex:none;}
   .copyshare{background:var(--paper-2);color:var(--ink);border:1.5px solid var(--line);font-weight:700;}
   .copyshare:active{background:var(--paper-deep);}
   .copyshare.copied{border-color:var(--shu);color:var(--shu);}
@@ -451,6 +462,7 @@ document.addEventListener("DOMContentLoaded",function(){
     <h2 class="sec-t" id="sitesTitle">あなたに合う転職サービス TOP3</h2>
     <p class="sec-fit" id="sitesFit"></p>
     <div id="sites"></div>
+    <div class="nextstep hidden" id="nextstep"></div>
 
     <div class="sharerow">
       <button class="cta xshare" id="xshare"><span class="xmark">𝕏</span>Xでシェア</button>
@@ -715,6 +727,9 @@ const BASE = {it:520,sales:450,acct:390,nurse:480,pharma:560,care:360,rehab:410,
 // 全件、A8.netで提携申請済みの実在プログラム。payoutは実際の成果報酬額。
 // R4CAREER(東海3県限定・地域を質問していないため出せない)と
 // doda新卒エージェント(就活生向けで転職診断の利用者とズレる)は申請済みだが意図的に非掲載。
+// who = 使える人が限られるサービスの対象(公式サイトか A8 の正式な案件名で確かめた物だけ書く)。結果のカードに出し、「推薦」の印は付けない。
+// tags.income: high=600万円以上だけ / low=400万円以下だけ。tags.dir が空の物は診断に出さない(記事の広告だけ)。
+// 2026-12-24: Strategy Consultant Bank はフリーランスのコンサル向けで転職サービスではないため dir を空にした。
 const SITES = [
   {name:"リクルートエージェント", general:true, tags:{dir:["same","toit","new","wlb","unsure"],job:["*"],age:["20","30","40","50"]}, payout:2000, affi:AFFILIATE_URLS.recruit, rs:"転職支援実績No.1。全業種・全年代に対応"},
   {name:"レバテックダイレクト", tags:{dir:["same","wlb","unsure"],job:["it"],age:["20","30","40"]}, payout:10000, affi:AFFILIATE_URLS.levtech, rs:"IT・Webのスカウト型。登録して待つだけ"},
@@ -731,7 +746,7 @@ const SITES = [
   {name:"SAPテンショク", tags:{dir:["same"],job:["it"],age:["20","30","40"]}, payout:15000, affi:AFFILIATE_URLS.sap, rs:"SAPコンサル・エンジニア経験者専門"},
   {name:"techadapt", tags:{dir:["same","wlb"],job:["it"],age:["20","30","40","50"]}, payout:70000, affi:AFFILIATE_URLS.techadapt, rs:"正社員ではなくITフリーランス案件を探すなら"},
   {name:"MyVision", tags:{dir:["toit"],job:["*"],age:["20","30"]}, payout:50000, affi:AFFILIATE_URLS.myvision, rs:"コンサル業界への転身。8割超が未経験から"},
-  {name:"JAIC就職カレッジ", tags:{dir:["new","unsure"],job:["*"],age:["20"]}, payout:15000, affi:AFFILIATE_URLS.zeroichi, rs:"フリーター・未経験から正社員へ。就職成功率81.1%"},
+  {name:"JAIC就職カレッジ", tags:{dir:["new","unsure"],job:["*"],age:["20","30"],income:["low"]}, payout:15000, affi:AFFILIATE_URLS.zeroichi, rs:"未経験から正社員をめざす人の就職支援", who:"18〜35歳で、フリーター・離職中・第二新卒の人"},
   {name:"建設JOBs", tags:{dir:["new","same"],job:["constr"],age:["20","30"]}, payout:25000, affi:AFFILIATE_URLS.gks, rs:"施工管理転職のプロ。資格取得サポートあり"},
   {name:"ビルドジョブ", tags:{dir:["same","new"],job:["constr"],age:["20","30","40"]}, payout:50000, affi:AFFILIATE_URLS.buildjob, rs:"建設業界特化のキャリア面談"},
   {name:"RSG不動産転職", tags:{dir:["same"],job:["constr"],age:["20","30","40"]}, payout:3000, affi:AFFILIATE_URLS.rsg, rs:"不動産業界専門。経験を活かして年収UP"},
@@ -739,7 +754,7 @@ const SITES = [
   // 提携承認済み(2026-07-31)。会計士・税理士向けだが、経理・財務の実務者が
   // 士業キャリアを含めて相談する先としても妥当なので、事務・経理層には
   // 方向性を問わず出す(same以外も対象)。
-  {name:"ツインプロ", tags:{dir:["same","toit","new","wlb","unsure"],job:["acct"],age:["20","30","40"]}, payout:52500, affi:AFFILIATE_URLS.twinpro, rs:"会計士・税理士特化。経理・財務のキャリア相談も無料"},
+  {name:"ツインプロ", tags:{dir:["same","toit","new","wlb","unsure"],job:["acct"],age:["20","30","40"]}, payout:52500, affi:AFFILIATE_URLS.twinpro, rs:"会計士・税理士に特化した転職支援", who:"公認会計士・税理士として転職を考えている人"},
   {name:"ナース専科 転職", tags:{dir:["same","wlb","unsure"],job:["nurse"],age:["20","30","40","50"]}, payout:26000, affi:AFFILIATE_URLS.nursesenka, rs:"登録者100万人以上。看護師転職の定番"},
   // 介護領域(2026-08-01申請・承認待ち)。介護タウンは未経験・ブランクOKを掲げているため
   // 「未経験の職種」志向にも対応、かいご畑は資格取得支援が売りなので同業種UP層の軸に置く。
@@ -756,7 +771,7 @@ const SITES = [
   {name:"マッサージキャリアナビ", tags:{dir:["same","wlb"],job:["therapist"],age:["20","30","40","50"]}, payout:9000, affi:AFFILIATE_URLS.massagenavi, rs:"あん摩マッサージ指圧師に特化した人材紹介"},
   // 2026-12-19: A8 の正式名は「フリーランスのコンサルタント向け案件紹介サービス」。全職種向け(general・job "*")で登録していたため、
   //   提携の無い8職種(看護師・保育など)の代打に必ず出ていた。IT職で高収入の、同業種で年収UP/IT・コンサルへ挑戦の人だけへ
-  {name:"Strategy Consultant Bank", tags:{dir:["same","toit"],job:["it"],age:["20","30","40","50"],income:["high"]}, payout:10000, affi:AFFILIATE_URLS.oshigoto, rs:"コンサル・ハイクラス転職のスペシャリスト。年収アップを目指す人向け"},
+  {name:"Strategy Consultant Bank", tags:{dir:[],job:["it"],age:["20","30","40","50"],income:["high"]}, payout:10000, affi:AFFILIATE_URLS.oshigoto, rs:"フリーランスの経営コンサルタント向けの案件紹介"},
   {name:"ナースではたらこ", tags:{dir:["same","wlb","unsure"],job:["nurse"],age:["20","30","40","50"]}, payout:15000, affi:AFFILIATE_URLS.hatarako, rs:"看護師の転職支援。ディップ運営"},
   {name:"ほいく畑", tags:{dir:["same","wlb","unsure"],job:["childcare"],age:["20","30","40","50"]}, payout:5000, affi:AFFILIATE_URLS.hoikubatake, rs:"保育専門の求人サイト"},
   {name:"保育バランス", tags:{dir:["same","wlb"],job:["childcare"],age:["20","30","40"]}, payout:10000, affi:AFFILIATE_URLS.hoikubalance, rs:"保育士さんのための転職支援"},
@@ -816,6 +831,26 @@ function countUp(el,to){
   })(t0);
 }
 
+// ===== 次の一歩(2026-12-24): 広告が無い・対象に当てはまらない人の行き先 =====
+// 統計から作った職種のページ(年齢・企業規模・都道府県ごとの年収)と、その職種の解説記事へ送る。数字は行き先の側だけに置く(ここに写すと古くなる)
+const JOB_STAT = {it:["ソフトウェア作成者","j011"],sales:["営業職","j069"],acct:["総合事務員","j054"],nurse:["看護師","j020"],pharma:["薬剤師","j017"],
+  care:["介護職員","j070"],rehab:["リハビリ職","j024"],constr:["建築技術者","j007"],service:["販売店員","j062"],childcare:["保育士","j029"]};
+function nextStep(scored){
+  const box = document.getElementById("nextstep"), stat = JOB_STAT[st.job], art = JOB_ARTICLE[st.job], none = !scored.length;
+  const links = [
+    stat ? {id:"next_stat", href:`nenshu/shokushu/${stat[1]}/`, t:`${stat[0]}の年収を、年齢・都道府県ごとに見る`, d:"厚生労働省の統計"}
+      : st.job==="maker" ? {id:"next_stat", href:"nenshu/gyoshu/seizo/", t:"製造業の平均年収を見る", d:"国税庁の統計"}
+      : {id:"next_stat", href:"nenshu/", t:"自分の職種を探して、平均年収を見る", d:"厚生労働省・国税庁の統計"},
+    art ? {id:"next_article", href:art[1], t:art[0], d:"この職種の解説"}
+      : none ? {id:"next_article", href:"blog/", t:"職種別の読みものを見る", d:"年収の決まり方"} : null
+  ].filter(Boolean);
+  box.innerHTML = (none ? "" : `<h3>${scored.some(s=>s.who) ? "対象に当てはまらない時は" : "登録の前に、相場を確かめるなら"}</h3>`)
+    + links.map((l,i)=>`<a class="${none&&i===0?"main":""}" id="${l.id}" href="${l.href}"><span>${l.t}<small>${l.d}</small></span><span aria-hidden="true">→</span></a>`).join("");
+  box.classList.remove("hidden");
+  // GA は独自の項目を登録していないため、内訳は link_id で読む(cta_view と同じ)
+  box.querySelectorAll("a").forEach(a=>a.addEventListener("click", ()=>track("result_next_click",{link_id:a.id+(none?"_noad":"_ad")})));
+}
+
 // ===== 診断ロジック =====
 let lastFit=0, lastDiff=0, lastAbove=false, lastSig="";
 document.getElementById("go").onclick=()=>{
@@ -868,13 +903,14 @@ document.getElementById("go").onclick=()=>{
   //    dir/jobは単なる加点ではなく必須条件にする。ここを単価加点より前に判定し、
   //    除外が単価の強さで覆らないようにする(高単価だが方向性が違う案件が
   //    1位に出てしまうミスマッチを防ぐため)。
-  const isHigh = cur>=600;
+  const isHigh = cur>=600, isLow = cur<=400;
+  const incomeOk = s=>!s.tags.income || (s.tags.income.includes("high") && isHigh) || (s.tags.income.includes("low") && isLow);
   const isReady = s=>!String(s.affi).startsWith("#");
   const fitsCore = s=>
     s.tags.dir.includes(st.dir) &&
     (s.tags.job.includes("*")||s.tags.job.includes(st.job)) &&
     s.tags.age.includes(st.age) &&
-    !(s.tags.income && s.tags.income.includes("high") && !isHigh);
+    incomeOk(s);
   // 実際のアフィリエイトURLが設定済み(=審査承認済み)の候補だけを対象にする。
   // 「準備中」の案件を並べて見せると、まだ大半が未承認の現時点では
   // 訪問者に「未完成のサイト」という印象を与え信用を損なうため、
@@ -918,22 +954,9 @@ document.getElementById("go").onclick=()=>{
     sc += scoreOf(s);
     return {...s,sc};
   })).sort((a,b)=>b.sc-a.sc).slice(0,3);
-  // 万一、dir/job/age全部一致する候補が2件未満だった場合のフォールバック。
-  // 年代の条件だけ緩和する(方向性・業種・収入条件はミスマッチ防止のため維持。
-  // こちらもリンク有効な候補のみが対象)。
-  if(scored.length < 2){
-    const fallback = SITES.filter(s=>
-      isReady(s) &&
-      s.tags.dir.includes(st.dir) &&
-      (s.tags.job.includes("*")||s.tags.job.includes(st.job)) &&
-      !(s.tags.income && s.tags.income.includes("high") && !isHigh) &&
-      !scored.some(x=>x.name===s.name)
-    ).map(s=>{
-      let sc = scoreOf(s);   // フォールバックも実効EPCで揃える(単価順に戻さない)
-      return {...s,sc};
-    }).sort((a,b)=>b.sc-a.sc);
-    scored.push(...dedupe(fallback).slice(0, 3-scored.length));
-  }
+  // 2026-12-24: 候補が2件未満の時に年代の条件を外して足す処理をやめた。
+  // 20代・未経験向けの就職支援が、30〜50代の人にも「あなたに合う」と出ていた
+  // (56日・自社の町を除く: 診断の完了12回・広告の表示16回・クリック0)。合う物が無い人には下の nextStep を出す。
 
   // 業種特化の提携先がまだ揃っていない暫定期間の措置。
   // 該当0件のとき、専門特化サービスの代わりに「幅広く相談できる先」として
@@ -986,20 +1009,8 @@ document.getElementById("go").onclick=()=>{
   if(scored.length===0){
     // 該当する提携済みサービスがまだ無い場合は、未完成に見える空のランキングでは
     // なく「近日公開」の一文だけを見せる(信用を損なう「準備中」の列挙をしない)。
-    titleEl.textContent = "あなたに合う転職サービス";
-    const art = JOB_ARTICLE[st.job];
-    fitEl.innerHTML =
-      `<b>${JOB_LABEL[st.job]||st.job}</b>×<b>${DIR_LABEL[st.dir]||st.dir}</b>に合うサービスを提携準備中です。`
-      // 2026-08-19: ここが「近日公開しますので、しばらくお待ちください」で
-      // 終わっていたため、提携先が無い組み合わせ(営業×同業種で年収UP等)の読者が
-      // 何もできずに離脱していた。記事が無い職種でも読みもの一覧へは送る。
-      + (art
-         ? `<br>いま出せる情報として、${JOB_LABEL[st.job]}の給与が何で決まるのかを公的統計から整理した解説があります。<br>`
-           + `<a class="empty-article" href="${art[1]}" data-job="${st.job}">${art[0]} →</a>`
-         : `<br>いま出せる情報として、職種ごとに給与が何で決まるのかを公的統計から整理した解説をまとめています。<br>`
-           + `<a class="empty-article" href="blog/" data-job="${st.job}">職種別の読みものを見る →</a>`);
-    const ea = fitEl.querySelector(".empty-article");
-    if(ea) ea.addEventListener("click", ()=>track("empty_state_article_click",{job:st.job}));
+    titleEl.textContent = "あなたの次の一歩";
+    fitEl.innerHTML = `<b>${JOB_LABEL[st.job]||st.job}</b> × <b>${DIR_LABEL[st.dir]||st.dir}</b> の答えに合う転職サービスは、いまこのサイトでは紹介できません。`;
   }else{
     if(isGeneralFallback){
       // 一般向けフォールバック。専門特化のランキングと誤解されないよう、
@@ -1013,11 +1024,10 @@ document.getElementById("go").onclick=()=>{
         : `<b>${JOB_LABEL[st.job]||st.job}</b>の専門サービスは提携準備中です。まずは幅広い職種に対応する下記で、求人を無料でチェックできます。`;
     }else{
       titleEl.textContent =
-        scored.length>=2 ? `あなたに合う転職サービス TOP${scored.length}` : "あなたに合う転職サービス";
-      fitEl.innerHTML =
-        (above
-          ? `あなたの適性: <b>${JOB_LABEL[st.job]||st.job}</b> × <b>${DIR_LABEL[st.dir]||st.dir}</b> を軸に選定。市場価値が高い今、好条件の求人を無料でチェックできます。`
-          : `あなたの適性: <b>${JOB_LABEL[st.job]||st.job}</b> × <b>${DIR_LABEL[st.dir]||st.dir}</b> を軸に選定。+${diff}万円を狙える求人を、まずは無料でチェック。`);
+        scored.every(s=>s.who) ? "対象に当てはまる人の転職サービス"
+        : scored.length>=2 ? `あなたに合う転職サービス TOP${scored.length}` : "あなたに合う転職サービス";
+      fitEl.innerHTML = `<b>${JOB_LABEL[st.job]||st.job}</b> × <b>${DIR_LABEL[st.dir]||st.dir}</b> の答えから選びました。`
+        + (scored.some(s=>s.who) ? "対象の人が決まっているサービスは、カードに書いています。" : "");
     }
 
     const motion = !NO_MOTION();
@@ -1027,7 +1037,7 @@ document.getElementById("go").onclick=()=>{
     scored.forEach((s,i)=>{
       const a=document.createElement("a");
       a.href=s.affi; a.target="_blank"; a.rel="noopener sponsored";
-      const isTop = i===0 && !isGeneralFallback;
+      const isTop = i===0 && !isGeneralFallback && !s.who;
       a.className="site"+(isTop?" top":"");
       // isBroadFallback時はs.rs(職種特化の紹介文)をそのまま出すと、実際の職種と
       // 食い違ってミスマッチに見えるため、職種を主張しない汎用文言に差し替える。
@@ -1036,8 +1046,9 @@ document.getElementById("go").onclick=()=>{
         : s.rs;
       a.innerHTML=`
         <div class="ord"><small>其の</small>${ORDINAL[i]||i+1}</div>
-        <div class="nm">${s.name}</div>
+        <div class="nm"><span class="pr">PR</span>${s.name}</div>
         <p class="rs">${rsText}</p>
+        ${s.who?`<p class="who"><b>対象の人</b>${s.who}</p>`:""}
         <div class="site-cta">${abCta}<span class="arrow" aria-hidden="true">→</span></div>
         ${isTop?'<div class="seal" aria-hidden="true">推薦</div>':''}`;
       if(motion){
@@ -1055,6 +1066,8 @@ document.getElementById("go").onclick=()=>{
       if(A8_PX_ON && am && A8_PX[am]){ const px=new Image(1,1); px.src=A8_PX[am]; px.alt=""; px.style.position="absolute"; box.appendChild(px); }
     });
   }
+
+  nextStep(scored);
 
   const res=document.getElementById("result");
   res.classList.remove("hidden"); res.classList.add("show");
