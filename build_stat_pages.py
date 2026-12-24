@@ -90,6 +90,10 @@ JOB_KEYWORDS = [
               "総合事務員", "企画事務員"]),  # 2026-12-08 総合事務員(福岡で読まれている)が対応表から漏れていた
 ]
 
+# 広告を出してよい職種の語(2026-12-24)。診断の選択肢(事務・経理)より、紹介先が対象にしている人のほうが狭い時に書く。
+# ツインプロは会計士・税理士と経理・財務の人向け。総合事務員・総務・人事などのページには出さず、診断の入口を出す
+AFF_WORDS = {"acct": ["会計士", "税理士", "会計事務", "経理", "財務"]}
+
 # ---------------------------------------------------------------- 取得
 
 def fetch(sid):
@@ -356,8 +360,9 @@ def diag_href(page_id, name=None, placement="stat"):
 
 
 def pick_affiliates(name, jobs):
-    """職種名に合う承認済みサービス(実効EPC順)。無ければ全体上位2件。"""
+    """職種名に合う承認済みサービス(実効EPC順)。合う物が無ければ何も出さない(診断の入口が代わりに出る)。"""
     for key, kws in JOB_KEYWORDS:
+        kws = AFF_WORDS.get(key, kws)
         if any(k in name for k in kws) and jobs.get(key):
             lst = [s for s in jobs[key] if not s.get("dead")]
             if lst:
@@ -366,15 +371,13 @@ def pick_affiliates(name, jobs):
 
 
 def top_affiliates(jobs, n=2):
-    seen, flat = set(), []
-    for lst in jobs.values():
-        for s in lst:
-            if s.get("dead") or s["key"] in seen:
-                continue
-            seen.add(s["key"])
-            flat.append(s)
-    flat.sort(key=lambda s: -(s.get("effective_epc") or 0))
-    return flat[:n]
+    """職種が決まっていないページ(年収の割合・年齢・規模・都道府県など)に出す広告。
+    今の提携先はどれも職種を絞った物なので、誰が読むか分からないページには出さない(2026-12-24)。
+    年収の割合を見に来た人に、会計士向けと SAP コンサル向けが並んでいた。診断の入口(cta_diagnosis)はどのページにもある。
+    職種を問わない提携先が承認されたら、affiliates.json の jobs に "any" で足せばここから出る。"""
+    lst = [s for s in jobs.get("any", []) if not s.get("dead")]
+    lst.sort(key=lambda s: -(s.get("effective_epc") or 0))
+    return lst[:n]
 
 
 def aff_html(page_id, items, matched, placement="stat_page"):
