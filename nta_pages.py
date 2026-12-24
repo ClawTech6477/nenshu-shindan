@@ -28,6 +28,7 @@ from pathlib import Path
 import openpyxl
 
 import build_stat_pages as B
+import page_entry
 
 YEAR_W = 2025                 # 令和7年分
 CACHE = Path.home() / "openclaw" / "data" / "nta_cache" / "r7"
@@ -271,7 +272,7 @@ def note_html(interp=False, med=False):
                   "(X万円を超える人数=上の階級の人数+その階級の人数×(階級の上限−X)÷階級の幅)。")
     if med:
         extra += "中央値も同じ仮定で、下から数えて半分に当たる給与階級の中を直線で補った推計です。"
-    return ('<p class="ct-note">出典: 「民間給与実態統計調査(令和7年分)」(国税庁)(<a href="%s" rel="noopener" target="_blank">%s</a>)を加工して作成。'
+    return ('<p class="ct-note">出典: 「民間給与実態統計調査(令和7年分)」(国税庁)(<a href="%s" rel="noopener" target="_blank" style="overflow-wrap:anywhere">%s</a>)を加工して作成。'
             '<a href="%s" rel="noopener" target="_blank">公共データ利用規約(第1.0版)</a>に基づいて利用しています(<a href="%s" rel="noopener" target="_blank">国税庁の利用規約</a>)。'
             'このページは当サイトが作成したもので、国税庁が作成したものではありません。'
             '数値は1年を通じて勤務した給与所得者(正社員・パート・役員などを含む)の1年間の給与(給料・手当と賞与の合計。税や社会保険料を引く前の額)で、'
@@ -466,7 +467,8 @@ def build(jobs):
                                     % (pct(pm), x, nin(above(D["dist"]["男"], x)[0]))))
                 body = section(EYEBROW, h1, lead_men if men else
                                "%s万円を超える人は%s(%s)。%s" % ("{:,}".format(x), nin(n), "推計" if interp else "表の値", "業種別・事業所の規模別の割合も載せています。" if sx == "計" else "男女計との比較も載せています。"),
-                               stats_html(([("%d万円を超える男性" % x, pct(pm), nin(above(D["dist"]["男"], x)[0])), ("%d万円を超える女性" % x, pct(pf), nin(above(D["dist"]["女"], x)[0]))] if men else [])
+                               (page_entry.joui(D["dist"], x, pct(p)) if sx == "計" and page_entry.on("joui", x) else "")
+                               + stats_html(([("%d万円を超える男性" % x, pct(pm), nin(above(D["dist"]["男"], x)[0])), ("%d万円を超える女性" % x, pct(pf), nin(above(D["dist"]["女"], x)[0]))] if men else [])
                                           + [("%s万円を超える人%s" % ("{:,}".format(x), "(男女計)" if men else ""), pct(p), nin(n)),
                                            ("平均給与", "%s万円" % man(tot_sx["avg"]), sname),
                                            ("中央値(推計)", "%s万円" % "{:,}".format(int(round(med[sx]))), sname)])
@@ -745,7 +747,10 @@ def build(jobs):
                     links += [("/nenshu/nenrei/%s/%s" % (s, (s3 + "/") if s3 else ""), "%s%sの平均年収" % (age_disp(al), ("の" + n3) if s3 else "")) for _, s3, n3 in SEXES if s3 != sslug]
                 body = section(EYEBROW, "%sの平均年収は約%s万円【%d年分・国税庁】" % (lab, man(c["avg"]), YEAR_W),
                                "全年齢の平均は約%s万円。%s国税庁の統計で確認できます。" % (man(SA[sx]["合計"]["avg"]), "男女別・業種別・従業員規模別に" if sx == "計" else "従業員規模別に"),
-                               stats_html([("平均給与", "%s万円" % man(c["avg"]), lab), ("人数", nin(c["cnt"]), "推計")]
+                               (page_entry.nenrei([(age_disp(a2),) + tuple(int(round(SA[k][a2]["avg"] / 10.0)) for k in ("計", "男", "女"))
+                                                   + ("" if a2 == AGES[0][0] else str(min(int(a2[:2]) // 10 * 10, 50)),) for a2, _ in AGES], i, lab)
+                                if sx == "計" and page_entry.on("nenrei", s) else "")
+                               + stats_html([("平均給与", "%s万円" % man(c["avg"]), lab), ("人数", nin(c["cnt"]), "推計")]
                                           + ([("男性 / 女性", "%s / %s万円" % (man(SA["男"][al]["avg"]), man(SA["女"][al]["avg"])), "平均給与")] if sx == "計" else []))
                                + '<div class="ct-body">%s</div>' % "".join("<p>%s</p>" % B.esc(t) for t in sents)
                                + '<h2 class="ct-h2">年齢別の平均給与(%s)</h2>' % (who or "男女計")

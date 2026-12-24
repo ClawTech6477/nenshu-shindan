@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F7F4EC">
 <title>年収UPシミュレーター｜30秒で適正年収を診断</title>
-<meta name="description" content="4つの質問に答えるだけで、あなたの適正年収と上げられる金額の目安、相性の良い転職サービスTOP3がわかります。無料・30秒・登録不要。">
+<meta name="description" content="4つの質問に答えるだけで、あなたの適正年収と上げられる金額の目安がわかります。答えに合う転職サービスがある時は、あわせて紹介します。無料・30秒・登録不要。">
 <link rel="canonical" href="https://nenshu.clawtechjp.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="年収UPシミュレーター｜30秒で適正年収を診断">
-<meta property="og:description" content="4つの質問に答えるだけで、あなたの適正年収と上げられる金額の目安、相性の良い転職サービスTOP3がわかります。無料・30秒・登録不要。">
+<meta property="og:description" content="4つの質問に答えるだけで、あなたの適正年収と上げられる金額の目安がわかります。答えに合う転職サービスがある時は、あわせて紹介します。無料・30秒・登録不要。">
 <meta property="og:url" content="https://nenshu.clawtechjp.com/">
 <meta property="og:image" content="https://nenshu.clawtechjp.com/og.png">
 <meta property="og:site_name" content="年収UPシミュレーター">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="年収UPシミュレーター｜30秒で適正年収を診断">
-<meta name="twitter:description" content="4つの質問に答えるだけで、あなたの適正年収と上げられる金額の目安、相性の良い転職サービスTOP3がわかります。">
+<meta name="twitter:description" content="4つの質問に答えるだけで、あなたの適正年収と上げられる金額の目安がわかります。答えに合う転職サービスがある時は、あわせて紹介します。">
 <meta name="twitter:image" content="https://nenshu.clawtechjp.com/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23F7F4EC'/%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%23CE3A24' stroke-width='6'/%3E%3Ctext x='50' y='66' font-size='44' font-family='serif' font-weight='800' fill='%23CE3A24' text-anchor='middle'%3E診%3C/text%3E%3C/svg%3E">
 <script type="application/ld+json">
@@ -115,6 +115,8 @@
   .seg button.on{border-color:var(--ink);color:var(--paper-2);font-weight:700;}
   .seg button.on::before{transform:scale(1);opacity:1;}
   .seg button.wide{grid-column:1/-1;}
+  .stathint{font-size:13px;line-height:1.7;color:var(--ink-soft);margin-top:8px;}
+  .stathint:empty{display:none;}
   .selbox{position:relative;}
   select{width:100%;min-height:50px;padding:12px 40px 12px 14px;border:1.5px solid var(--line);border-radius:8px;font-size:16px;font-family:inherit;color:var(--ink);background:var(--paper-2);appearance:none;-webkit-appearance:none;cursor:pointer;}
   .selbox::after{content:"";position:absolute;right:16px;top:50%;width:9px;height:9px;border-right:2px solid var(--ink-soft);border-bottom:2px solid var(--ink-soft);transform:translateY(-70%) rotate(45deg);pointer-events:none;}
@@ -376,6 +378,7 @@ document.addEventListener("DOMContentLoaded",function(){
         <button data-v="40">41〜50歳</button>
         <button data-v="50">51歳以上</button>
       </div>
+      <p class="stathint" id="ageHint" aria-live="polite"></p>
     </div>
 
     <div class="field">
@@ -391,6 +394,7 @@ document.addEventListener("DOMContentLoaded",function(){
           <option value="1100">1000万円〜</option>
         </select>
       </div>
+      <p class="stathint" id="incomeHint" aria-live="polite"></p>
     </div>
 
     <div class="field">
@@ -459,7 +463,7 @@ document.addEventListener("DOMContentLoaded",function(){
       </a>
     </div>
 
-    <h2 class="sec-t" id="sitesTitle">あなたに合う転職サービス TOP3</h2>
+    <h2 class="sec-t" id="sitesTitle">あなたに合う転職サービス</h2>
     <p class="sec-fit" id="sitesFit"></p>
     <div id="sites"></div>
     <div class="nextstep hidden" id="nextstep"></div>
@@ -791,7 +795,21 @@ function firstTouch(){ if(!started){ track("diagnosis_start"); started=true; } }
 // 動きを止める設定の人には、演出をすべて即時完了として扱う
 const NO_MOTION = ()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// 答えた所のすぐ下に、公的統計の値を出す(2026-12-24)。AI・Yahoo・Bing から来た人が、1問目から自分の位置を見られるように。
+// 国税庁 民間給与実態統計調査(令和7年分)の男女計。年齢別=/nenshu/nenrei/、割合=/nenshu/joui/ の一覧と同じ値(割合は表の区切りちょうどなので推計なし)。
+// 次の年の統計へ替える時は、ここも一緒に直す(nta_pages.load の size_age と share)
+const STAT_SRC = "(国税庁・令和7年分)。";
+const AGE_HINT = {"20": "平均は、20〜24歳が約280万円、25〜29歳が約425万円です。", "30": "平均は、30〜34歳が約462万円、35〜39歳が約503万円です。", "40": "平均は、40〜44歳が約531万円、45〜49歳が約550万円です。", "50": "平均は、50〜54歳が約568万円、55〜59歳が約573万円です。"};
+const INCOME_HINT = {"250": "年収300万円を超える人は、働く人の約68.5%です。", "350": "年収300万円を超える人は約68.5%、400万円を超える人は約53.0%です。", "450": "年収400万円を超える人は約53.0%、500万円を超える人は約37.7%です。", "600": "年収500万円を超える人は約37.7%、700万円を超える人は約18.0%です。", "850": "年収700万円を超える人は約18.0%、1,000万円を超える人は約6.6%です。", "1100": "年収1,000万円を超える人は、働く人の約6.6%です。"};
+let hinted = false;
+function statHint(){
+  const put = (id,x)=>{ const e=document.getElementById(id), v=x ? x.replace(/。$/,STAT_SRC) : ""; if(e.textContent!==v) e.textContent=v; };
+  put("ageHint", AGE_HINT[st.age]); put("incomeHint", INCOME_HINT[st.income]);
+  if(started && !hinted && (st.age || st.income)){ hinted=true; track("nta_calc",{page:"top",link_id:"entry_top"}); }
+}
+
 function sync(){
+  statHint();
   const go = document.getElementById("go");
   const filled = ["age","income","job","dir"].filter(k=>st[k]).length;
   document.getElementById("formProgress").textContent = `記入 ${filled}/4`;
@@ -1158,11 +1176,11 @@ document.getElementById("go").onclick=()=>{
 })();
 
 // ===== 県ページの計算・「上位何%」の年代ボタンから来た人の年代・年収を選んでおく(2026-12-24) =====
-// 年収はURLに残さず sessionStorage で受け取り、1回で消す。渡す側は build_stat_pages.pref_calc と nta_pages.joui_early。診断の開始は今までどおり最初の操作で数える
+// 年収はURLに残さず sessionStorage で受け取り、1回で消す。渡す側は build_stat_pages.pref_calc と nta_pages.joui_early と page_entry。診断の開始は今までどおり最初の操作で数える
 (function(){
   try{
-    const src = new URLSearchParams(location.search).get("src");
-    if(!["pref_calc","joui_age"].includes(src) || location.hash.indexOf("#r=")===0) return;
+    const q = new URLSearchParams(location.search), src = q.get("src");
+    if(!["pref_calc","joui_age","joui_calc","nenrei_calc","teacher_first"].includes(src) || location.hash.indexOf("#r=")===0) return;
     const c = JSON.parse(sessionStorage.getItem("nenshu_calc")||"null");
     sessionStorage.removeItem("nenshu_calc");
     if(!c || !(c.income>0)) return;
@@ -1175,7 +1193,7 @@ document.getElementById("go").onclick=()=>{
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true":"false");
     });
     sync();
-    track("prefill", {src:src});
+    if(!q.get("job")) track("prefill", {src:src});   // 職種も渡された時は、上の処理で数え済み
     const f = document.querySelector(".sheet-form") || document.getElementById("income");
     requestAnimationFrame(()=>f.scrollIntoView({block:"start", behavior: NO_MOTION() ? "auto" : "smooth"}));
   }catch(e){}
@@ -1248,14 +1266,14 @@ if(!NO_MOTION() && "IntersectionObserver" in window){
 </script><script src="https://clawtechjp.com/ui/ct-ab.js" defer></script><!--LLMO:START-->
 <style>.llmo-faq{max-width:40rem;margin:2.5rem auto;padding:0 1rem;font-size:15px;line-height:1.7}.llmo-faq h2{font-size:1.1rem;margin:0 0 .4rem}.llmo-sum{color:#444;margin:0 0 1rem}.llmo-q{border-top:1px solid #eee;padding:.6rem 0}.llmo-q summary{cursor:pointer;font-weight:600}.llmo-q p{margin:.5rem 0 0;color:#333}.llmo-note{color:#5f6368;font-size:12px;margin-top:1rem}</style>
 <section class="llmo-faq" aria-label="よくある質問">
-  <p class="llmo-sum">4つの質問に答えるだけで適正年収や転職サービスTOP3がわかる無料シミュレーター。30秒で登録不要で確認できる。</p>
+  <p class="llmo-sum">4つの質問に答えるだけで適正年収と上げられる金額の目安がわかる無料シミュレーター。30秒で登録不要で確認できる。</p>
   <h2>よくある質問</h2>
-    <details class="llmo-q"><summary>年収UPシミュレーターは無料で利用できますか</summary><p>はい、無料・30秒・登録不要で利用可能です。4つの質問に答えるだけで適正年収や転職サービスTOP3がわかります。</p></details>
-    <details class="llmo-q"><summary>シミュレーターでわかる内容は具体的に何ですか</summary><p>あなたの適正年収、上げられる金額の目安、そして相性の良い転職サービスTOP3の3点がわかります。</p></details>
+    <details class="llmo-q"><summary>年収UPシミュレーターは無料で利用できますか</summary><p>はい、無料・30秒・登録不要で利用可能です。4つの質問に答えるだけで適正年収と上げられる金額の目安がわかります。</p></details>
+    <details class="llmo-q"><summary>シミュレーターでわかる内容は具体的に何ですか</summary><p>あなたの適正年収と、上げられる金額の目安がわかります。答えに合う転職サービスがある時は最大3つまで紹介し、無い時は職種別の年収の統計を案内します。</p></details>
     <details class="llmo-q"><summary>利用に時間や登録は必要ですか</summary><p>登録は不要で、4つの質問に答えるだけで30秒ほどで結果が得られます。手軽に確認できます。</p></details>
-    <details class="llmo-q"><summary>転職サービスTOP3はどのように決まりますか</summary><p>4つの質問への回答内容に基づき、あなたの状況に相性の良い転職サービスTOP3が提示されます。</p></details>
-  <p class="llmo-note">最終更新 2026-12-07</p>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "年収UPシミュレーターは無料で利用できますか", "acceptedAnswer": {"@type": "Answer", "text": "はい、無料・30秒・登録不要で利用可能です。4つの質問に答えるだけで適正年収や転職サービスTOP3がわかります。"}}, {"@type": "Question", "name": "シミュレーターでわかる内容は具体的に何ですか", "acceptedAnswer": {"@type": "Answer", "text": "あなたの適正年収、上げられる金額の目安、そして相性の良い転職サービスTOP3の3点がわかります。"}}, {"@type": "Question", "name": "利用に時間や登録は必要ですか", "acceptedAnswer": {"@type": "Answer", "text": "登録は不要で、4つの質問に答えるだけで30秒ほどで結果が得られます。手軽に確認できます。"}}, {"@type": "Question", "name": "転職サービスTOP3はどのように決まりますか", "acceptedAnswer": {"@type": "Answer", "text": "4つの質問への回答内容に基づき、あなたの状況に相性の良い転職サービスTOP3が提示されます。"}}]}</script>
+    <details class="llmo-q"><summary>紹介する転職サービスはどのように決まりますか</summary><p>年代・年収・業種・これからの希望の4つの答えが、サービスの対象に合う物だけを紹介します。合う物が無い時は紹介しません。</p></details>
+  <p class="llmo-note">最終更新 2026-12-24</p>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "年収UPシミュレーターは無料で利用できますか", "acceptedAnswer": {"@type": "Answer", "text": "はい、無料・30秒・登録不要で利用可能です。4つの質問に答えるだけで適正年収と上げられる金額の目安がわかります。"}}, {"@type": "Question", "name": "シミュレーターでわかる内容は具体的に何ですか", "acceptedAnswer": {"@type": "Answer", "text": "あなたの適正年収と、上げられる金額の目安がわかります。答えに合う転職サービスがある時は最大3つまで紹介し、無い時は職種別の年収の統計を案内します。"}}, {"@type": "Question", "name": "利用に時間や登録は必要ですか", "acceptedAnswer": {"@type": "Answer", "text": "登録は不要で、4つの質問に答えるだけで30秒ほどで結果が得られます。手軽に確認できます。"}}, {"@type": "Question", "name": "紹介する転職サービスはどのように決まりますか", "acceptedAnswer": {"@type": "Answer", "text": "年代・年収・業種・これからの希望の4つの答えが、サービスの対象に合う物だけを紹介します。合う物が無い時は紹介しません。"}}]}</script>
 </section>
 <!--LLMO:END--><!-- stat-link --><nav aria-label="公的統計の年収データ" style="max-width:720px;margin:24px auto;padding:0 16px;font-size:14px;line-height:2"><h2 style="font-size:16px;margin:0 0 4px">職種別・都道府県別の平均年収(令和7年賃金構造基本統計調査)</h2><p style="margin:0 0 8px"><b>職種別:</b> <a href="/nenshu/shokushu/j020/" style="color:inherit">看護師</a> / <a href="/nenshu/shokushu/j070/" style="color:inherit">介護職員(医療・福祉施設等)</a> / <a href="/nenshu/shokushu/j029/" style="color:inherit">保育士</a> / <a href="/nenshu/shokushu/j017/" style="color:inherit">薬剤師</a> / <a href="/nenshu/shokushu/j024/" style="color:inherit">理学療法士,作業療法士,言語聴覚士,視能訓練士</a> / <a href="/nenshu/shokushu/j011/" style="color:inherit">ソフトウェア作成者</a> / <a href="/nenshu/shokushu/j010/" style="color:inherit">システムコンサルタント・設計者</a> / <a href="/nenshu/shokushu/j056/" style="color:inherit">会計事務従事者</a> / <a href="/nenshu/shokushu/j007/" style="color:inherit">建築技術者</a> / <a href="/nenshu/shokushu/j008/" style="color:inherit">土木技術者</a> / <a href="/nenshu/shokushu/j033/" style="color:inherit">公認会計士,税理士</a> / <a href="/nenshu/shokushu/j030/" style="color:inherit">介護支援専門員(ケアマネージャー)</a> / <a href="/nenshu/" style="color:inherit">全142職種</a></p><p style="margin:0"><b>都道府県別:</b> <a href="/nenshu/pref/01/" style="color:inherit">北海道</a> / <a href="/nenshu/pref/02/" style="color:inherit">青森</a> / <a href="/nenshu/pref/03/" style="color:inherit">岩手</a> / <a href="/nenshu/pref/04/" style="color:inherit">宮城</a> / <a href="/nenshu/pref/05/" style="color:inherit">秋田</a> / <a href="/nenshu/pref/06/" style="color:inherit">山形</a> / <a href="/nenshu/pref/07/" style="color:inherit">福島</a> / <a href="/nenshu/pref/08/" style="color:inherit">茨城</a> / <a href="/nenshu/pref/09/" style="color:inherit">栃木</a> / <a href="/nenshu/pref/10/" style="color:inherit">群馬</a> / <a href="/nenshu/pref/11/" style="color:inherit">埼玉</a> / <a href="/nenshu/pref/12/" style="color:inherit">千葉</a> / <a href="/nenshu/pref/13/" style="color:inherit">東京</a> / <a href="/nenshu/pref/14/" style="color:inherit">神奈川</a> / <a href="/nenshu/pref/15/" style="color:inherit">新潟</a> / <a href="/nenshu/pref/16/" style="color:inherit">富山</a> / <a href="/nenshu/pref/17/" style="color:inherit">石川</a> / <a href="/nenshu/pref/18/" style="color:inherit">福井</a> / <a href="/nenshu/pref/19/" style="color:inherit">山梨</a> / <a href="/nenshu/pref/20/" style="color:inherit">長野</a> / <a href="/nenshu/pref/21/" style="color:inherit">岐阜</a> / <a href="/nenshu/pref/22/" style="color:inherit">静岡</a> / <a href="/nenshu/pref/23/" style="color:inherit">愛知</a> / <a href="/nenshu/pref/24/" style="color:inherit">三重</a> / <a href="/nenshu/pref/25/" style="color:inherit">滋賀</a> / <a href="/nenshu/pref/26/" style="color:inherit">京都</a> / <a href="/nenshu/pref/27/" style="color:inherit">大阪</a> / <a href="/nenshu/pref/28/" style="color:inherit">兵庫</a> / <a href="/nenshu/pref/29/" style="color:inherit">奈良</a> / <a href="/nenshu/pref/30/" style="color:inherit">和歌山</a> / <a href="/nenshu/pref/31/" style="color:inherit">鳥取</a> / <a href="/nenshu/pref/32/" style="color:inherit">島根</a> / <a href="/nenshu/pref/33/" style="color:inherit">岡山</a> / <a href="/nenshu/pref/34/" style="color:inherit">広島</a> / <a href="/nenshu/pref/35/" style="color:inherit">山口</a> / <a href="/nenshu/pref/36/" style="color:inherit">徳島</a> / <a href="/nenshu/pref/37/" style="color:inherit">香川</a> / <a href="/nenshu/pref/38/" style="color:inherit">愛媛</a> / <a href="/nenshu/pref/39/" style="color:inherit">高知</a> / <a href="/nenshu/pref/40/" style="color:inherit">福岡</a> / <a href="/nenshu/pref/41/" style="color:inherit">佐賀</a> / <a href="/nenshu/pref/42/" style="color:inherit">長崎</a> / <a href="/nenshu/pref/43/" style="color:inherit">熊本</a> / <a href="/nenshu/pref/44/" style="color:inherit">大分</a> / <a href="/nenshu/pref/45/" style="color:inherit">宮崎</a> / <a href="/nenshu/pref/46/" style="color:inherit">鹿児島</a> / <a href="/nenshu/pref/47/" style="color:inherit">沖縄</a></p><p style="margin:8px 0 0"><b>国税庁の統計:</b> <a href="/nenshu/joui/" style="color:inherit">年収は上位何%</a> / <a href="/nenshu/kibo/" style="color:inherit">従業員規模別の平均年収</a> / <a href="/nenshu/gyoshu/" style="color:inherit">業種別の平均年収</a> / <a href="/nenshu/nenrei/" style="color:inherit">年齢別の平均年収</a></p></nav></body>
 </html>

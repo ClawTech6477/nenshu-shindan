@@ -30,6 +30,7 @@ from pathlib import Path
 
 import openpyxl
 
+import page_entry
 import pref_extra
 
 REPO = Path(__file__).resolve().parent
@@ -345,6 +346,8 @@ DIAG_JOBS = JOB_KEYWORDS + [
 ]
 DIAG_LABEL = {"pharma": "薬剤師", "care": "介護・福祉", "nurse": "看護師", "childcare": "保育", "it": "IT・Web", "constr": "建設・不動産",
               "acct": "事務・経理", "rehab": "リハビリ職", "therapist": "治療家・整体", "sales": "営業", "service": "販売・サービス", "maker": "製造"}
+
+PICK_ORDER = [(k, DIAG_LABEL[k]) for k in ("it", "sales", "acct", "nurse", "pharma", "care", "rehab", "therapist", "constr", "maker", "service", "childcare")] + [("other", "教員")]   # 診断(index.html の #job)と同じ順
 
 
 def diag_job(name):
@@ -820,9 +823,16 @@ def build(argv):
             [[po_link(cnum, n_, n_), man(x["annual"]),
               "%+d" % int(round((x["annual"] - occ[n_]["男女計"]["all"]["annual"]) / 10.0)), "{:,}".format(int(x["wk"]))]
              for n_, x in ol], num_cols=(1, 2, 3), first_wrap=True)) if len(ol) >= 5 else ""
+        pick = ""   # 仕事の種類を選ぶと、その県の職種別の平均が出る入口(置く県は page_entry.PAGES)
+        if t_po and page_entry.on("pref", code):
+            grp = {}
+            for n_, x in sorted(ol, key=lambda t: -t[1]["wk"]):
+                grp.setdefault(diag_job(n_), []).append((n_, int(round(x["annual"] / 10.0)), int(round((x["annual"] - occ[n_]["男女計"]["all"]["annual"]) / 10.0)),
+                                                         po_path(cnum, n_) if (cnum, n_) in po_live else ""))
+            pick = page_entry.pref(pf, [(k, lab, grp[k][:5]) for k, lab in PICK_ORDER if grp.get(k)])
         body = ('<section class="ct-section" style="padding-top:var(--ct-s-4)"><p class="ct-eyebrow">令和7年 賃金構造基本統計調査</p>'
                 '<h1 class="ct-h1">%sの平均年収は約%s万円【%d年版】</h1>'
-                '<p class="ct-lead">全国%d位。男女別・年齢階級別・産業別の年収を公的統計で確認できます。</p>'
+                '<p class="ct-lead">全国%d位。男女別・年齢階級別・産業別の年収を公的統計で確認できます。</p>%s'
                 '<div class="ct-body">%s</div>'
                 '<h2 class="ct-h2">%sの年収データ</h2>%s'
                 '%s%s%s'
@@ -832,7 +842,7 @@ def build(argv):
                 '<h2 class="ct-h3" style="margin-top:var(--ct-s-5)">全国の職種別 平均年収(上位)</h2><ul>%s</ul>'
                 '<ul style="margin-top:var(--ct-s-3)"><li><a href="/nenshu/">職種別・都道府県別の平均年収一覧</a></li></ul></nav>'
                 '%s</section>'
-                % (pf, man(ann), YEAR, pr, "".join("<p>%s</p>" % esc(s) for s in sents), pf, t_main + (pref_calc(pf, code, al) if t_age else ""),
+                % (pf, man(ann), YEAR, pr, pick, "".join("<p>%s</p>" % esc(s) for s in sents), pf, t_main + (pref_calc(pf, code, al) if t_age else ""),
                    ("<h2 class=\"ct-h2\">年齢階級別の年収</h2>" + t_age) if t_age else "",
                    ("<h2 class=\"ct-h2\">産業別の年収</h2>" + t_ind) if t_ind else "", t_po,
                    cta_diagnosis("pref" + code), aff_html("pref" + code, aff, False), rel, occ_rel, source_note()))
