@@ -412,6 +412,20 @@ def _early_copy():
         return "A"
 
 
+AGE_OPTS = (("20", "20〜30歳"), ("30", "31〜40歳"), ("40", "41〜50歳"), ("50", "51歳以上"))   # 診断(index.html の #age)の4つと同じ
+
+
+def age_row(page_id, href, placement):
+    """診断の入口の下に足す年代のボタン(2026-12-24)。押した年代(と、分かる時は職種)を選んだ状態で診断が開く。
+    AI・Yahoo・Bing から集計ページに来た人が90日で1人しか診断へ進んでいなかった。年代は URL の age= で渡す(年収は渡さない=平均は本人の額ではない)。
+    受け取りは index.html の「集計ページの年代ボタン」"""
+    base = href.split("#")[0] if "?" in href else "/?src=%s" % esc(placement)
+    return ('<p class="ct-eyebrow" style="margin:var(--ct-s-4) 0 var(--ct-s-2)">年代を選んで始める</p>'
+            '<div class="age-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr));gap:var(--ct-s-3)" onclick="if(window.gtag&amp;&amp;event.target.href)'
+            "gtag('event','internal_click',{src:'%s',to:'diagnosis',placement:'%s_age',transport_type:'beacon'})\">%s</div>"
+            % (esc(page_id), esc(placement), "".join('<a class="ct-btn" href="%s&amp;age=%s#form">%s</a>' % (base, v, lab) for v, lab in AGE_OPTS)))
+
+
 def early_html(page_id, aff, occ_name):
     """本文の最初の表のすぐ後に置く導線(2026-12-08)。読まれている職種×都道府県ページは下まで読まれず、
     最下部の広告が一度も見えていなかった。承認済みの提携先がある職種はその1件、無い職種は診断へ。"""
@@ -427,8 +441,9 @@ def early_html(page_id, aff, occ_name):
             '<h2 class="ct-h3">%s</h2>'
             '<p>%s</p>'
             '<a class="ct-btn ct-btn--primary" href="%s" onclick="if(window.gtag)gtag(\'event\',\'internal_click\','
-            "{src:'%s',to:'diagnosis',placement:'stat_early',job:'%s'})\">%s</a></aside>"
-            % (esc(eb), esc(h % occ_name), esc(p), href, esc(page_id), esc(diag_job(occ_name) or ""), esc(("%sで" % lab + btn) if lab else btn)))
+            "{src:'%s',to:'diagnosis',placement:'stat_early',job:'%s'})\">%s</a>%s</aside>"
+            % (esc(eb), esc(h % occ_name), esc(p), href, esc(page_id), esc(diag_job(occ_name) or ""), esc(("%sで" % lab + btn) if lab else btn),
+               age_row(page_id, href, "stat_early")))
 
 
 def table(headers, rows, num_cols=(), first_wrap=False):

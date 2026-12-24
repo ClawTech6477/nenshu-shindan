@@ -315,9 +315,9 @@ def early(page_id, aff, topic):
             '<p class="ct-eyebrow">4つの質問・30秒・登録不要</p>'
             '<h2 class="ct-h3">%sと比べて、あなたの適正年収は?</h2>'
             '<p>統計は全体の目安です。業種・年代・今後の志向を選ぶと、あなたの適正年収と上げられる金額の目安がわかります。</p>'
-            '<a class="ct-btn ct-btn--primary" href="/" onclick="if(window.gtag)gtag(\'event\',\'internal_click\','
-            "{src:'%s',to:'diagnosis',placement:'nta_early'})\">無料で診断する</a></aside>"
-            % (B.esc(topic), B.esc(page_id)))
+            '<a class="ct-btn ct-btn--primary" href="/?src=nta_early#form" onclick="if(window.gtag)gtag(\'event\',\'internal_click\','
+            "{src:'%s',to:'diagnosis',placement:'nta_early'})\">無料で診断する</a>%s</aside>"
+            % (B.esc(topic), B.esc(page_id), B.age_row(page_id, "/?src=nta_early#form", "nta_early")))
 
 
 def joui_early(page_id, x):

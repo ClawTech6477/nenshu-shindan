@@ -1141,6 +1141,22 @@ document.getElementById("go").onclick=()=>{
   }catch(e){}
 })();
 
+// ===== 集計ページの年代ボタン(?age=20/30/40/50)から来た人の年代を選んでおく(2026-12-24) =====
+// 渡す側は build_stat_pages.age_row。年収は選ばない。診断の開始は今までどおり最初の操作で数える
+(function(){
+  try{
+    const q = new URLSearchParams(location.search), a = q.get("age");
+    if(!["20","30","40","50"].includes(a) || st.age || location.hash.indexOf("#r=")===0) return;
+    st.age = a;
+    document.querySelectorAll("#age button").forEach(b=>{
+      const on = b.dataset.v===a;
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true":"false");
+    });
+    sync();
+    if(!q.get("job")) track("prefill", {src:q.get("src")||""});
+  }catch(e){}
+})();
+
 // ===== 県ページの計算・「上位何%」の年代ボタンから来た人の年代・年収を選んでおく(2026-12-24) =====
 // 年収はURLに残さず sessionStorage で受け取り、1回で消す。渡す側は build_stat_pages.pref_calc と nta_pages.joui_early。診断の開始は今までどおり最初の操作で数える
 (function(){
