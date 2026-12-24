@@ -1022,6 +1022,7 @@ def _page_fp(text):
     t = re.sub(r"<!--CT-RELATED:START-->.*?<!--CT-RELATED:END-->", "", text, flags=re.S)
     t = re.sub(r"最終確認日: \d+年\d+月\d+日", "", t)
     t = re.sub(r'"dateModified": ?"[^"]*"', "", t)
+    t = t.replace('<meta name="googlebot" content="noindex">\n', "")
     return hashlib.sha1(t.encode("utf-8")).hexdigest()[:16]
 
 
@@ -1060,6 +1061,8 @@ def add_related_footer():
         import related_footer
         n, _ = related_footer.apply_dir(REPO / "nenshu", "nenshu.clawtechjp.com")
         print("関連サイトのフッター:", n)
+        import google_noindex   # 「Google だけ外す」印は作り直しで消えるので、毎回入れ直す(2026-12-24)
+        print("Google から外す印:", google_noindex.apply("nenshu.clawtechjp.com")[:2])
     except Exception as e:
         print("!! 関連サイトのフッターを入れられなかった:", str(e)[:200], file=sys.stderr)
 
