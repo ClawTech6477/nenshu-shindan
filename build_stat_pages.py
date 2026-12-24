@@ -649,6 +649,18 @@ def build(argv):
         d.mkdir(parents=True, exist_ok=True)
     urls = []
 
+    import nta_pages as _nta
+    _dist = _nta.load()["dist"]
+
+    def joui_line(k, src):
+        """平均年収に一番近い「上位何%」のページへつなぐ1行(k=千円)。統計が別なので出所を文に書く(2026-12-24)"""
+        x = min(_nta.JOUI_X, key=lambda v: abs(v - k / 10.0))
+        p = {sx: _nta.pct(_nta.share(_dist[sx], x)[0]) for sx in ("計", "男", "女")}
+        return ('<p style="margin:var(--ct-s-4) 0 var(--ct-s-5)">国税庁の別の統計(民間給与実態統計調査)では、年収%s万円を超える人は働く人の約%s(男性 約%s・女性 約%s)です。'
+                '<a href="/nenshu/joui/%d/" onclick="if(window.gtag)gtag(\'event\',\'internal_click\','
+                '{src:\'%s\',to:\'joui%d\',placement:\'joui_line\',transport_type:\'beacon\'})">年収%s万円は上位何%%か、男女別に見る</a></p>'
+                % ("{:,}".format(x), p["計"], p["男"], p["女"], x, src, x, "{:,}".format(x)))
+
     # --- 職種ページ
     for n in keep:
         sx = occ[n]["男女計"]
@@ -742,7 +754,7 @@ def build(argv):
                 '%s</section>'
                 % (esc(n), man(ann), YEAR, man1(cash), man(bonus),
                    "".join("<p>%s</p>" % esc(s) for s in sents),
-                   esc(n), t_main + early_html(sid, aff, n),
+                   esc(n), t_main + joui_line(ann, sid) + early_html(sid, aff, n),
                    ("<h2 class=\"ct-h2\">年齢階級別の年収</h2>" + t_age) if t_age else "",
                    t_size, occ_pref_html(n), cta_diagnosis(sid, n), aff_html(sid, aff[1:], matched),
                    ('<p class="ct-note" style="border:0;padding:0">本ページは転職サービスのアフィリエイト広告(PR)を含みます。</p>' if aff else ""),
@@ -920,7 +932,7 @@ def build(argv):
                 '%s</section>'
                 % (pf, esc(n), man(x["annual"]), YEAR,
                    esc(n), ("約%s万円%s" % ("{:,}".format(abs(dn)), "高い" if dn > 0 else "低い")) if abs(dn) >= 1 else "ほぼ同じ", len(rs), prk,
-                   "".join("<p>%s</p>" % esc(t) for t in sents), pf, esc(n), t_main + early_html(pid, aff, n), esc(n), t_near,
+                   "".join("<p>%s</p>" % esc(t) for t in sents), pf, esc(n), t_main + ("" if (c, slug[n]) in pref_extra.EXTRA else joui_line(x["annual"], pid)) + early_html(pid, aff, n), esc(n), t_near,
                    slug[n], esc(n), esc(q1), esc(a1), esc(q2), esc(a2),
                    cta_diagnosis(pid, n), aff_html(pid, aff[1:], matched),
                    ('<p class="ct-note" style="border:0;padding:0">本ページは転職サービスのアフィリエイト広告(PR)を含みます。</p>' if aff else ""),
