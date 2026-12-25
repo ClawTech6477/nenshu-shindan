@@ -19,7 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700&family=DotGothic16&display=optional" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700&family=DotGothic16&display=optional"></noscript>
-<link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="/blog/img/ai/it-engineer-kigyou-type-nenshu-hero-720.webp" imagesrcset="/blog/img/ai/it-engineer-kigyou-type-nenshu-hero-720.webp 720w, /blog/img/ai/it-engineer-kigyou-type-nenshu-hero-1280.webp 1280w" imagesizes="(max-width: 760px) calc(100vw - 40px), 720px" fetchpriority="high" data-aimg-preload>
+<link rel="preload" as="style" href="style.css" onload="this.rel='stylesheet'"><noscript><link rel="stylesheet" href="style.css"></noscript>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "年収の差はキャリアのどの段階で一番開きますか?", "acceptedAnswer": {"@type": "Answer", "text": "役割が変わるタイミングです。SIerならPGからSEへ、事業会社なら裁量のある役割への移行度合いが問われ始める段階で、それまで見えにくかった企業タイプ間の評価軸の違いが年収差として表面化しやすくなります。"}}, {"@type": "Question", "name": "若いうちに配属される企業タイプは、その後の年収に影響しますか?", "acceptedAnswer": {"@type": "Answer", "text": "影響します。SIerの多重下請け構造、事業会社の投資的な人件費、外資のグレード制度は、それぞれ最初から評価の前提が異なるため、どの構造の中でキャリアを積み始めるかが以降の評価軸を規定します。"}}, {"@type": "Question", "name": "裁量が増える時期に転職すると年収は上がりますか?", "acceptedAnswer": {"@type": "Answer", "text": "一律には言えません。裁量拡大期はテックリードやPM経験を積める一方、転職先の企業タイプが変わると評価軸自体が変わるため、その裁量経験をどう語り直すかによって結果が左右されます。"}}, {"@type": "Question", "name": "外資系はどの時期から年収の伸び方が変わりますか?", "acceptedAnswer": {"@type": "Answer", "text": "グレードが上がる時期です。グレードが上がるほど実装力よりも意思決定・影響範囲の広さが評価対象になり、同じグレード内でも評価によるボーナス倍率の差が年収の伸び方を分けます。"}}, {"@type": "Question", "name": "企業タイプを跨ぐ転職は、いつ動くのが適切ですか?", "acceptedAnswer": {"@type": "Answer", "text": "経験の量よりも、それまでの経験を転職先の評価軸に翻訳して語れる段階かどうかが目安になります。翻訳できないまま動くと、実力に見合わない年収提示を受け入れてしまうことがあります。"}}]}
 </script>
@@ -47,9 +48,9 @@
 <div class="wrap">
   <div class="post-head">
     <div class="eyebrow">READING / ITエンジニア</div>
-<figure class="aimg aimg--hero" data-aimg><img src="/blog/img/ai/it-engineer-kigyou-type-nenshu-hero-1280.webp" srcset="/blog/img/ai/it-engineer-kigyou-type-nenshu-hero-720.webp 720w, /blog/img/ai/it-engineer-kigyou-type-nenshu-hero-1280.webp 1280w" sizes="(max-width: 760px) 100vw, 760px" width="1280" height="720" alt="夕暮れのITオフィスで働くエンジニアたち" fetchpriority="high" decoding="async"></figure>
+<figure class="aimg aimg--hero" data-aimg><img src="/blog/img/ai/it-engineer-kigyou-type-nenshu-hero-1280.webp" srcset="/blog/img/ai/it-engineer-kigyou-type-nenshu-hero-720.webp 720w, /blog/img/ai/it-engineer-kigyou-type-nenshu-hero-1280.webp 1280w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" width="1280" height="720" alt="サーバーラック内の無数のケーブルが交差するクローズアップ" fetchpriority="high" decoding="async"></figure>
 
-    <h1>その年収差は、いつ生まれたのか<br>キャリアの節目で追うITエンジニアの年収</h1>
+<h1>その年収差は、いつ生まれたのか<br>キャリアの節目で追うITエンジニアの年収</h1>
     <p class="meta">公開: 2026年8月19日</p>
     <p class="lede">同じ経験年数のエンジニアでも、年収は数百万円単位でずれます。差がついたのはある日突然ではなく、配属・役割変化・裁量拡大という節目のたびに、少しずつ開いてきたはずです。その分岐点を時系列で辿ります。</p>
   </div>
@@ -95,8 +96,7 @@
 <h2 id="a1">配属された瞬間に、レンジはすでに動き出す</h2>
 
     <p>新卒や未経験からエンジニアとしてキャリアを始めるとき、多くの人は「まずスキルを身につけること」に意識が向きます。しかし年収という観点で見ると、実はこの最初の配属先が決まった瞬間から、すでにその後のレンジの動き方が変わり始めています。同じように実装スキルを磨いていても、所属する企業タイプによって、そのスキルがどう金額に変換されるかという仕組み自体が異なるからです。</p>
-<figure class="aimg" data-aimg><img src="/blog/img/ai/it-engineer-kigyou-type-nenshu-s0-1280.webp" srcset="/blog/img/ai/it-engineer-kigyou-type-nenshu-s0-720.webp 720w, /blog/img/ai/it-engineer-kigyou-type-nenshu-s0-1280.webp 1280w" sizes="(max-width: 760px) 100vw, 760px" width="1280" height="720" alt="SIerのオフィスで作業する若手エンジニア" loading="lazy" decoding="async"></figure>
-
+<figure class="aimg" data-aimg><img src="/blog/img/ai/it-engineer-kigyou-type-nenshu-s0-1280.webp" srcset="/blog/img/ai/it-engineer-kigyou-type-nenshu-s0-720.webp 720w, /blog/img/ai/it-engineer-kigyou-type-nenshu-s0-1280.webp 1280w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" width="1280" height="720" alt="オープンオフィスでスタンディングデスクに立つエンジニア" loading="lazy" decoding="async"></figure>
 
 <p>SIer・受託開発に配属された場合、未経験・若手のエンジニアは詳細設計以降の実装・テストを担う<strong>PG(プログラマ)</strong>として現場に入ることが多く、これは多重下請け構造の中では下流の階層にあたります。顧客が支払う人月単価は元請けとの契約で決まり、そこから各階層がプロジェクト管理費や営業マージンを差し引いて次の階層に発注するため、下流に位置するほど階層を経るごとの乖離を最も受けやすい立場に置かれます。本人が悪いわけではなく、配属された時点での商流上の位置が、そのまま単価への反映のされやすさを左右する構造です。</p>
 
@@ -116,9 +116,6 @@
     <h2 id="a2">評価の軸が変わるのはいつか</h2>
 
 <p>配属された時点のレンジは、そこで固定されるわけではありません。次にレンジが動き出すのは、担う役割そのものが変わる時期です。この節目は企業タイプによって現れ方が違い、しかもタイミングを本人が意識しているかどうかで、単価への反映のされ方に差が出ます。</p>
-<figure class="aimg" data-aimg><img src="/blog/img/ai/it-engineer-kigyou-type-nenshu-s1-1280.webp" srcset="/blog/img/ai/it-engineer-kigyou-type-nenshu-s1-720.webp 720w, /blog/img/ai/it-engineer-kigyou-type-nenshu-s1-1280.webp 1280w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" width="1280" height="720" alt="ワークベンチに置かれたキーボードと小物" loading="lazy" decoding="async"></figure>
-
-
 <p>SIer・受託開発の場合、その節目はPGからSEへの移行にあたります。詳細設計以降の実装・テストを担うPGは多重下請けの下流に配置されやすく、階層のマージンを最も受ける立場です。これに対してSEは要件定義・基本設計を担い、顧客との折衝という接点を持ちます。顧客と直接やり取りする役割は元請け・二次請け側に残りやすいため、同じ技術力であっても、PGからSEへ役割が移った時点で単価に反映されやすくなるという構造上の違いがあります。役職が変わる前後で請求単価の土台そのものが変わるため、この移行を意識できているかどうかは無視できない差になります。</p>
 
 <p>事業会社・自社開発では、節目の性質が異なります。配属直後は要件通りに機能を実装できるかという工数寄りの評価に近いことも多いですが、時間が経つにつれて、担当した機能や施策が売上・継続率といった指標にどう寄与したかが問われ出す段階が訪れます。技術負債の解消やパフォーマンス改善が事業指標に跳ね返ったかどうかも、同じ評価軸に含まれます。何を作ったかではなく、作ったものが数字をどう動かしたかを語れるようになる時期が、事業会社における評価の変わり目です。</p>
@@ -130,9 +127,6 @@
     <h2 id="a3">裁量が広がるほど、単価は個人差になる</h2>
 
     <p>企業タイプが違っても、共通して言えるのは「裁量が広がる局面ほど、同じ職種名でも年収の個人差が開きやすい」という点です。工程を任される範囲や意思決定の重さが人によって異なってくるため、レンジの中でどこに位置するかが個人の評価次第で変わってくるのがこの段階の特徴です。</p>
-<figure class="aimg" data-aimg><img src="/blog/img/ai/it-engineer-kigyou-type-nenshu-s2-1280.webp" srcset="/blog/img/ai/it-engineer-kigyou-type-nenshu-s2-720.webp 720w, /blog/img/ai/it-engineer-kigyou-type-nenshu-s2-1280.webp 1280w" sizes="(max-width: 760px) 100vw, 760px" width="1280" height="720" alt="会議室で裁量権を持つエンジニア" loading="lazy" decoding="async"></figure>
-
-
 <p>SIerでは、SEからさらに進んで<strong>PM(プロジェクトマネージャー)</strong>として工程全体の進行管理や予算責任を負う立場になると、単価は上がりやすくなります。顧客との契約金額そのものに責任を持つ立場になるため、下流のPGやSEより単価への反映度は大きくなります。ただしその分、元請け・二次請け・三次請けをまたいだ多階層の調整負荷も大きくなる点は見落とせません。進捗管理や課題管理だけでなく、複数社にまたがるステークホルダーの利害を調整する役割が加わるため、単価の伸びと業務負荷の増加が同時に起こりやすい立場と言えます。</p>
 
 <p>事業会社では、この段階で裁量を持つ役割への移行度合いが評価に反映されやすくなります。具体的には、実装担当から<strong>テックリード</strong>やプロダクトマネージャーを兼務する<strong>PdM兼務</strong>のような立場に移るかどうかです。担当する機能や施策の範囲が個人の技術判断に閉じたものから、チームや事業の意思決定に関わるものへと広がるほど、評価される対象も「実装の正確さ」から「事業への影響」へと軸足が移っていきます。同じ「エンジニア」という肩書きのままでも、裁量の範囲が変わることで評価のされ方自体が変わってくる段階です。</p>
@@ -145,9 +139,6 @@
 <h2 id="a4">積み上げた経験、翻訳し直せるか</h2>
 
     <p>SIerで培った経験は、企業タイプの異なる転職先でそのまま同じ評価を受けるとは限りません。特に多重下請け構造の中で積み上げてきた実績は、事業会社や外資系企業では評価の軸そのものが違うため、翻訳し直す作業を挟まないと、実力に見合わない年収提示を受け入れてしまうことがあります。</p>
-<figure class="aimg" data-aimg><img src="/blog/img/ai/it-engineer-kigyou-type-nenshu-s3-1280.webp" srcset="/blog/img/ai/it-engineer-kigyou-type-nenshu-s3-720.webp 720w, /blog/img/ai/it-engineer-kigyou-type-nenshu-s3-1280.webp 1280w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" width="1280" height="720" alt="棚に並んだティーカップと Desk ランプ" loading="lazy" decoding="async"></figure>
-
-
 <p>SIerでは、進捗管理・課題管理・要件定義の取りまとめ・多階層のステークホルダー調整といった、工数を予定通りに消化し炎上させずにプロジェクトを完了させる能力が評価の中心になりやすい仕組みです。PMやSEとして評価されてきた人ほど、この能力を職務経歴書の主軸に据えがちですが、事業会社の面接ではそのままでは伝わりにくい経験でもあります。</p>
 
 <p>自社サービスを持つ事業会社では、担当した機能や施策が売上・利用者数・解約率といった指標にどう影響したかという<strong>プロダクト貢献度</strong>が評価軸になります。「予定通りに納品した」という工数管理の実績だけを語っても、それが事業の数字にどうつながったかを説明できなければ、経験として正しく伝わらないのが実情です。同じプロジェクトマネジメント経験でも、進行管理の実績なのか、事業指標を動かした実績なのかによって、評価のされ方は大きく変わります。</p>
@@ -169,8 +160,7 @@
     <h2 id="a5">分岐点を、動く前に確認する</h2>
 
     <p>ここまで見てきた配属・役割変化・裁量拡大という節目は、どれも自分ひとりでは気づきにくい形で進みます。<strong>SIerの下流に配置されたままなのか、上流の折衝ポジションに移れているのか</strong>、あるいは<strong>事業会社で収益に近い部署に配属されているのか、外資でどのグレードに位置づけられているのか</strong>は、日々の業務の中では実感しづらく、求人票の年収欄を眺めるだけでは判断できません。求人票に書かれているのは、あくまで募集ポジションの年収レンジの外形であって、そのレンジの中で自分がどの位置に評価されるか、そもそも今の自分がそのレンジに届く段階にいるのかまでは書かれていないからです。</p>
-<figure class="aimg" data-aimg><img src="/blog/img/ai/it-engineer-kigyou-type-nenshu-s4-1280.webp" srcset="/blog/img/ai/it-engineer-kigyou-type-nenshu-s4-720.webp 720w, /blog/img/ai/it-engineer-kigyou-type-nenshu-s4-1280.webp 1280w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" width="1280" height="720" alt="ガラス張りのモダンなオフィス内部" loading="lazy" decoding="async"></figure>
-
+<figure class="aimg" data-aimg><img src="/blog/img/ai/it-engineer-kigyou-type-nenshu-s4-1280.webp" srcset="/blog/img/ai/it-engineer-kigyou-type-nenshu-s4-720.webp 720w, /blog/img/ai/it-engineer-kigyou-type-nenshu-s4-1280.webp 1280w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" width="1280" height="720" alt="オフィスの廊下からガラス越しに作業スペースを見つめる男性" loading="lazy" decoding="async"></figure>
 
 <p>特に、企業タイプを跨ぐ転職では、この「見えにくさ」が二重になります。ひとつは自分が今どの段階にいるかという現在地の見えにくさ、もうひとつは転職先の評価軸に照らしたときに自分の経験がどう翻訳され、どのレンジに着地しうるかという見えにくさです。SIerでの進捗管理・折衝の実績を、事業会社の「プロダクト貢献度」という言葉に置き換えられるか、外資の職務等級が求める技術的意思決定の範囲に自分の経験が届いているか。これらは求人票を何枚見比べても、自分の経歴書を読み直すだけでも、輪郭がつかみにくい論点です。</p>
 
@@ -225,9 +215,6 @@
 <h2 id="a6">いまの自分が、どの段階にいるのかを知る</h2>
 
     <p>ここまで見てきたように、ITエンジニアの年収は一度きりの評価では決まりません。配属された瞬間にSIerの下流工程に置かれるか、投資フェーズの事業会社に入るか、グレード制度の外資系に組み込まれるかで、そもそもの評価軸が変わり始めます。そこからPGがSEに移って顧客折衝を持つように、事業会社で担当機能の事業貢献が問われ出すように、外資でグレード内の評価差がボーナス倍率に跳ねるように、役割の変化が単価に反映されるタイミングが訪れます。さらにPMとして予算責任を負う、テックリードやPdMを兼務する、意思決定の範囲が広がるといった裁量の拡大が起きると、そこから先は同じ職務であっても個人差として年収に現れていきます。</p>
-<figure class="aimg" data-aimg><img src="/blog/img/ai/it-engineer-kigyou-type-nenshu-s5-1280.webp" srcset="/blog/img/ai/it-engineer-kigyou-type-nenshu-s5-720.webp 720w, /blog/img/ai/it-engineer-kigyou-type-nenshu-s5-1280.webp 1280w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" width="1280" height="720" alt="窓際に立つ人物と都市の眺め" loading="lazy" decoding="async"></figure>
-
-
 <p>つまりこの記事で辿った「配属」「役割変化」「裁量拡大」という3つの節目は、多くのエンジニアが多少の時期の差はあっても通過していくものです。問題は、自分が今どの節目を通過し終えていて、どの節目の手前にいるのかを、本人が正確に把握できているとは限らない点にあります。</p>
 
 <ul>
