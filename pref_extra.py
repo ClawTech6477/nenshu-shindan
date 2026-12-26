@@ -106,9 +106,9 @@ def _md(b, c, sid, body):
 PREF_AT = {"33": 'id="shokushu">'}      # 県ページで原稿を入れる見出し(既定は「年齢階級別の年収」の前)
 
 
-def pref_page(b, code, body):
-    """県ページ。原稿 pref_<県2桁>.md がある県だけ足す"""
-    f = MD / ("pref_%s.md" % code)
+def pref_page(b, code, body, kind="pref"):
+    """県ページと職種ページ。原稿 pref_<県2桁>.md / shoku_<jNNN>.md がある頁だけ足す"""
+    f = MD / ("%s_%s.md" % (kind, code))
     if not f.exists():
         return body
     lead, _, rest = f.read_text(encoding="utf-8").partition("\n---\n")

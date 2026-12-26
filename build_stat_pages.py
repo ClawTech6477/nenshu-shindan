@@ -767,6 +767,7 @@ def build(argv):
         desc = ("%sの平均年収は約%s万円(月給約%s万円+賞与等約%s万円)。平均年齢%s歳・勤続%s年。令和7年賃金構造基本統計調査から男女別・年齢別・企業規模別の年収を掲載。"
                 % (n, man(ann), man1(cash), man(bonus), a["age"], a["ten"]))
         crumbs = [("年収UPシミュレーター", "/"), ("平均年収一覧", "/nenshu/"), (n, path)]
+        body = pref_extra.pref_page(sys.modules[__name__], sid, body, "shoku")
         wr(REPO / "nenshu" / "shokushu" / sid / "index.html", page_shell(path, title, desc, crumbs, body))
         urls.append((path, "0.6"))
 
