@@ -103,6 +103,21 @@ def _md(b, c, sid, body):
     return body[:j] + joui_extra._inline(lead.strip()) + body[j:k] + add + body[k:]
 
 
+PREF_AT = {"33": 'id="shokushu">'}      # 県ページで原稿を入れる見出し(既定は「年齢階級別の年収」の前)
+
+
+def pref_page(b, code, body):
+    """県ページ。原稿 pref_<県2桁>.md がある県だけ足す"""
+    f = MD / ("pref_%s.md" % code)
+    if not f.exists():
+        return body
+    lead, _, rest = f.read_text(encoding="utf-8").partition("\n---\n")
+    j = body.index("</p>", body.index('<p class="ct-lead">'))
+    k = body.rindex("<h2", 0, body.index(PREF_AT.get(code, "年齢階級別の年収</h2>")))
+    add = joui_extra.CSS + '<div class="jx" style="margin-bottom:40px">%s</div>' % joui_extra._html(rest, b.table, True)
+    return body[:j] + joui_extra._inline(lead.strip()) + body[j:k] + add + body[k:]
+
+
 def apply(b, c, sid, title, desc, body, faq, early):
     """b=build_stat_pages のモジュール。対象でなければ、そのまま返す"""
     f = EXTRA.get((c, sid))
