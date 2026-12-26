@@ -63,6 +63,7 @@ def _tokyo_teacher(b, title, desc, body, faq, early):
         '<div class="ct-body"><p>東京都教育委員会が採用案内に載せている例です(令和8年4月1日現在、4月採用、島しょを除く都内の学校)。「社会人」の欄は、大学を卒業して民間企業の正社員だった人が、教員に採用された1年目の額です。扶養・住居・通勤などの手当は、条件に合えば別に付きます。</p></div>'
         + t_first + early +
         '<div class="ct-body"><p><a href="/nenshu/joui/500/">年収500万円は上位何%か(男女別・年代別)</a></p></div>'
+        + joui_extra.CSS + '<div class="jx">%s</div>' % joui_extra._html((MD / "teacher_13.md").read_text(encoding="utf-8"), b.table, True) +
         '<h2 class="ct-h2">賞与を入れた平均年収の目安</h2>'
         '<div class="ct-body"><p>都の職員の賞与は、一般職員の例で年4.90か月分です。平均給与月額に掛けると約237万円で、12か月分と合わせると約818万円になります。ただし、賞与の計算に入らない手当まで含めて掛けているため、実際の平均はこれより低くなります。上限に近い、粗い目安として見てください。</p>'
         '<p>令和8年10月に、賞与を年5.00か月分へ上げる勧告が出ています。上の表は、どれも勧告の前の金額です。</p></div>'
@@ -76,11 +77,12 @@ def _tokyo_teacher(b, title, desc, body, faq, early):
     top = top.replace('<div class="ct-scroll-x"><table class="ct-table">', '<div class="ct-scroll-x"><table class="ct-table pubt">')
     css = '<style>.ct-section .ct-h2{margin:36px 0 10px}.ct-section .ct-h1{margin-bottom:12px}.ct-cta-card{margin:20px 0}.ct-cta-card .ct-h3{margin:0}@media(max-width:480px){.pubt th,.pubt td{padding-left:8px;padding-right:8px;font-size:.875rem}.pubt small{font-size:.6875rem}}</style>'
     out = css + top + survey + body[j:k] + qa_html + body[k2:]
-    out = out.replace('<p class="ct-note">', src + '<p class="ct-note">', 1)
+    k = out.index('<p class="ct-note">', out.index("賞与を入れた平均年収の目安</h2>"))      # 上の計算の表の注ではなく、頁の終わりの注の前
+    out = out[:k] + src + out[k:]
     faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
-    return ("東京都の教員の年収｜公立は1年目約510万円、平均月給48.4万円【令和8年】",
-            "東京都の公立小中学校の先生は平均月給484,201円(39.5歳・賞与を除く)、大学卒1年目の年収例は約510万円。社会人経験5〜15年の年収例、賞与、教職調整額を都の公表値でまとめました。",
+    return ("東京都の教員の年収｜1年目約510万円、30歳約650万円、40歳約760万円の目安【令和8年】",
+            "東京都の公立の先生の年収を、教諭・主任教諭・主幹教諭ごとに25〜55歳で計算した目安。1年目は約510万円、小中学校の平均月給は484,201円(賞与を除く)。都の給料表と公表値から。",
             out, faq)
 
 

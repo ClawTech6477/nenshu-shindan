@@ -74,6 +74,15 @@ THRESH = [300, 400, 500, 600, 700, 800, 1000]
 
 # ---------------------------------------------------------------- 取得・読み込み
 
+def nenrei_extra(s):
+    """手で確かめた原稿 data_nenrei_extra/<年齢>.md がある年齢だけ足す(男女計の頁)。「---」の前=説明に足す1文"""
+    f = Path(__file__).parent / "data_nenrei_extra" / (s + ".md")
+    if not f.exists():
+        return "", ""
+    lead, _, rest = f.read_text(encoding="utf-8").partition("\n---\n")
+    return lead.strip(), joui_extra.CSS + '<div class="jx" style="margin-bottom:40px">%s</div>' % joui_extra._html(rest, B.table, True)
+
+
 def fetch(no):
     CACHE.mkdir(parents=True, exist_ok=True)
     p = CACHE / ("2025_%s.xlsx" % no)
@@ -747,6 +756,7 @@ def build(jobs):
                 links = [("/nenshu/nenrei/%s/%s" % (s2, (sslug + "/") if sslug else ""), "%s%sの平均年収" % (age_disp(a2), ("の" + who) if who else "")) for a2, s2 in nb]
                 if lv["nenrei"] >= 2:
                     links += [("/nenshu/nenrei/%s/%s" % (s, (s3 + "/") if s3 else ""), "%s%sの平均年収" % (age_disp(al), ("の" + n3) if s3 else "")) for _, s3, n3 in SEXES if s3 != sslug]
+                x_lead, x_body = nenrei_extra(s) if sx == "計" else ("", "")
                 body = section(EYEBROW, "%sの平均年収は約%s万円【%d年分・国税庁】" % (lab, man(c["avg"]), YEAR_W),
                                "全年齢の平均は約%s万円。%s国税庁の統計で確認できます。" % (man(SA[sx]["合計"]["avg"]), "男女別・業種別・従業員規模別に" if sx == "計" else "従業員規模別に"),
                                (page_entry.nenrei([(age_disp(a2),) + tuple(int(round(SA[k][a2]["avg"] / 10.0)) for k in ("計", "男", "女"))
@@ -754,11 +764,11 @@ def build(jobs):
                                 if sx == "計" and page_entry.on("nenrei", s) else "")
                                + stats_html([("平均給与", "%s万円" % man(c["avg"]), lab), ("人数", nin(c["cnt"]), "推計")]
                                           + ([("男性 / 女性", "%s / %s万円" % (man(SA["男"][al]["avg"]), man(SA["女"][al]["avg"])), "平均給与")] if sx == "計" else []))
-                               + '<div class="ct-body">%s</div>' % "".join("<p>%s</p>" % B.esc(t) for t in sents)
+                               + '<div class="ct-body">%s</div>' % "".join("<p>%s</p>" % B.esc(t) for t in sents + [x_lead] * bool(x_lead))
                                + '<h2 class="ct-h2">年齢別の平均給与(%s)</h2>' % (who or "男女計")
                                + B.table(["年齢", "平均給与(万円)", "人数(人)"],
                                          [["<b>%s</b>" % age_disp(a2) if a2 == al else '<a href="/nenshu/nenrei/%s/%s">%s</a>' % (s2, (sslug + "/") if sslug else "", age_disp(a2)),
-                                           man(SA[sx][a2]["avg"]), "{:,}".format(int(SA[sx][a2]["cnt"]))] for a2, s2 in AGES if SA[sx].get(a2)], num_cols=(1, 2))
+                                           man(SA[sx][a2]["avg"]), "{:,}".format(int(SA[sx][a2]["cnt"]))] for a2, s2 in AGES if SA[sx].get(a2)], num_cols=(1, 2)) + x_body
                                + early(pid, [], lab + "の平均")
                                + ('<h2 class="ct-h2">事業所の規模別(%s)</h2>' % lab + B.table(["事業所の従業員数", "平均給与(万円)"], size_rows, num_cols=(1,)) if size_rows else "")
                                + ('<h2 class="ct-h2">業種別(%s)</h2>' % lab + B.table(["業種", "平均給与(万円)"], [[h, man(v)] for v, h in ind_rows], num_cols=(1,), first_wrap=True) if ind_rows else "")
