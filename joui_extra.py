@@ -6,7 +6,7 @@ import html
 import pathlib
 import re
 
-ON = (400, 450, 550, 600, 1200, 2000, 2500)
+ON = (400, 450, 550, 600, 900, 1200, 2000, 2500)
 FIT = ON   # スマホの幅375に表を収める(見出しを折り返し、余白を詰める)
 CSS = ("<style>@media(max-width:480px){.jx .ct-scroll-x>.ct-table :is(th,td){padding-left:4px;padding-right:4px;font-size:.8125rem}"
        ".jx .ct-scroll-x>.ct-table th{white-space:normal;line-height:1.35;vertical-align:bottom;font-size:.75rem}"
