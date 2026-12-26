@@ -2,6 +2,9 @@
 既存の確認: build_stat_pages.py は賃金構造基本統計調査だけで作るので、自治体が出す公立の給与は入らない。ここに置く。
 他の県へは機械で広げない(県ごとに公式の発表を読んでから1件ずつ足す)。値を直す時は CHECKED も直す。
 """
+import pathlib
+
+import joui_extra
 import page_entry
 
 CHECKED = "2026年12月24日"
@@ -84,7 +87,21 @@ def _tokyo_teacher(b, title, desc, body, faq, early):
 EXTRA = {(13, "j036"): _tokyo_teacher}
 
 
+MD = pathlib.Path(__file__).parent / "data_pref_extra"      # 文だけ足すページの原稿 <県2桁>_<職種>.md。「---」の前=見出しの下に足す1文
+MARK = '<h2 class="ct-h2">近い順位の都道府県'
+
+
+def _md(b, c, sid, body):
+    f = MD / ("%02d_%s.md" % (c, sid))
+    if not f.exists():
+        return body
+    lead, _, rest = f.read_text(encoding="utf-8").partition("\n---\n")
+    i = body.index('<p class="ct-lead">'); j = body.index("</p>", i); k = body.index(MARK)
+    add = joui_extra.CSS + '<div class="jx" style="margin-bottom:40px">%s</div>' % joui_extra._html(rest, b.table, True)
+    return body[:j] + joui_extra._inline(lead.strip()) + body[j:k] + add + body[k:]
+
+
 def apply(b, c, sid, title, desc, body, faq, early):
     """b=build_stat_pages のモジュール。対象でなければ、そのまま返す"""
     f = EXTRA.get((c, sid))
-    return f(b, title, desc, body, faq, early) if f else (title, desc, body, faq)
+    return f(b, title, desc, body, faq, early) if f else (title, desc, _md(b, c, sid, body), faq)
