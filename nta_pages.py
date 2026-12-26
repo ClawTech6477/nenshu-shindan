@@ -28,6 +28,7 @@ from pathlib import Path
 import openpyxl
 
 import build_stat_pages as B
+import joui_extra
 import page_entry
 
 YEAR_W = 2025                 # 令和7年分
@@ -466,7 +467,7 @@ def build(jobs):
                     faqs.insert(0, ("男性で年収%d万円は上位何%%ですか?" % x, "上位約%sです。1年を通じて勤務した男性の給与所得者のうち、%d万円を超える人は%sです(階級の中を均等と仮定した推計)。"
                                     % (pct(pm), x, nin(above(D["dist"]["男"], x)[0]))))
                 body = section(EYEBROW, h1, lead_men if men else
-                               "%s万円を超える人は%s(%s)。%s" % ("{:,}".format(x), nin(n), "推計" if interp else "表の値", "業種別・事業所の規模別の割合も載せています。" if sx == "計" else "男女計との比較も載せています。"),
+                               "%s万円を超える人は%s(%s)。%s" % ("{:,}".format(x), nin(n), "推計" if interp else "表の値", "業種別・事業所の規模別の割合も載せています。" if sx == "計" else "男女計との比較も載せています。") + (joui_extra.lead(x) if sx == "計" else ""),
                                (page_entry.joui(D["dist"], x, pct(p)) if sx == "計" and page_entry.on("joui", x) else "")
                                + stats_html(([("%d万円を超える男性" % x, pct(pm), nin(above(D["dist"]["男"], x)[0])), ("%d万円を超える女性" % x, pct(pf), nin(above(D["dist"]["女"], x)[0]))] if men else [])
                                           + [("%s万円を超える人%s" % ("{:,}".format(x), "(男女計)" if men else ""), pct(p), nin(n)),
@@ -474,6 +475,7 @@ def build(jobs):
                                            ("中央値(推計)", "%s万円" % "{:,}".format(int(round(med[sx]))), sname)])
                                + joui_early(pid, x)
                                + '<div class="ct-body">%s</div>' % "".join("<p>%s</p>" % B.esc(s) for s in sents)
+                               + (joui_extra.body(x, B.table) if sx == "計" else "")
                                + (men_html(D, x) if men else "")
                                + '<h2 class="ct-h2">給与階級別の人数と割合(%s)</h2>' % sname + dist_table(dist, x if not interp else None)
                                + ('<h2 class="ct-h2">業種別: 年収%s万円を超える人の割合</h2>' % "{:,}".format(x)
